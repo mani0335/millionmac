@@ -27,6 +27,7 @@ import {
   formatKcal,
   formatServings,
   localDate,
+  nextSlot,
   useLifeColors,
 } from "@/lib/lifeos";
 import { refreshNutrition } from "@/lib/nutrition-refresh";
@@ -43,7 +44,6 @@ const TITLES: Record<string, string> = {
   home: "Daily meal plan",
 };
 
-const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
 export default function MealGuideScreen() {
   const insets = useSafeAreaInsets();
@@ -71,16 +71,7 @@ export default function MealGuideScreen() {
   }, [load]);
 
   // The meal that comes up next on the person's own clock.
-  const nextKey = useMemo(() => {
-    if (!guide) return null;
-    const now = new Date().getHours() * 60 + new Date().getMinutes();
-    let best: { key: string; wait: number } | null = null;
-    for (const slot of guide.slots) {
-      const wait = (minutesOf(slot.time) - now + 1440) % 1440;
-      if (!best || wait < best.wait) best = { key: slot.key, wait };
-    }
-    return best?.key ?? null;
-  }, [guide]);
+  const nextKey = useMemo(() => (guide ? (nextSlot(guide.slots)?.key ?? null) : null), [guide]);
 
   const sections = useMemo(
     () => (guide?.slots ?? []).map((slot) => ({ slot, data: slot.ideas })),

@@ -7,6 +7,10 @@ Done: sign-in, profile, Today (day ring, counts, week, streak), habits (create, 
 
 Done: shift-wise meal plan (meals timed from waking to sleeping per lifestyle, portions sized to the target, add a whole meal to today, food library filter by kind of meal), Gym tab with 20 illustrated exercises and their own pages (muscles, steps, cues, mistakes, easier and harder).
 
+Done: chosen design J1 on Today (three rings for habits, calories and protein, stat tiles, next-meal card, week capsules, habit cards) with lime, cyan and orange colours across the app and an evenly spaced bottom bar.
+
+Open, design: carry the Today card style to Habits, Nutrition, Gym and You; a focus ring once the focus timer exists.
+
 Open, second brief (lifestyle, nutrition, gym):
 - Nutrition: paneer and more Indian foods (need a reliable source, e.g. IFCT), custom foods, custom meal times, micronutrient targets, water logging, AI diet planner and grocery lists
 - Lifestyle profile: work and study details (shift times, working days, classes, exams), sleep target

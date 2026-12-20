@@ -13,41 +13,45 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f4f6fb",
-    foreground: "#0a1020",
+    background: "#f5f7f2",
+    foreground: "#0e140d",
     card: "#ffffff",
-    cardForeground: "#0a1020",
-    primary: "#1d5ce8",
+    cardForeground: "#0e140d",
+    primary: "#3d7a00",
     primaryForeground: "#ffffff",
-    secondary: "#e4e9f4",
-    secondaryForeground: "#0a1020",
-    muted: "#e4e9f4",
-    mutedForeground: "#55607a",
+    secondary: "#e6ebe0",
+    secondaryForeground: "#0e140d",
+    muted: "#e6ebe0",
+    mutedForeground: "#546052",
     destructive: "#d11a2a",
     destructiveForeground: "#ffffff",
-    border: "#dde3ef",
-    input: "#e9edf6",
+    border: "#dde3d6",
+    input: "#ebefe6",
+    accent2: "#0b7e8f",
+    accent3: "#b85800",
   },
   dark: {
-    background: "#070b14",
-    foreground: "#f2f6ff",
-    card: "#101828",
-    cardForeground: "#f2f6ff",
-    primary: "#5b9dff",
-    primaryForeground: "#04122b",
-    secondary: "#172238",
-    secondaryForeground: "#f2f6ff",
-    muted: "#172238",
-    mutedForeground: "#9aa7c2",
+    background: "#0a0d0b",
+    foreground: "#f3f7f2",
+    card: "#141916",
+    cardForeground: "#f3f7f2",
+    primary: "#b8f23c",
+    primaryForeground: "#0d1503",
+    secondary: "#1e2521",
+    secondaryForeground: "#f3f7f2",
+    muted: "#1e2521",
+    mutedForeground: "#9ca89e",
     destructive: "#ff5a4f",
     destructiveForeground: "#1a0503",
-    border: "#1e2a42",
-    input: "#131d31",
+    border: "#28312b",
+    input: "#191f1b",
+    accent2: "#2ed3e6",
+    accent3: "#ff9a3d",
   },
 } as const;
 
 export type ColorScheme = keyof typeof palette;
-export type ThemeColors = (typeof palette)[ColorScheme];
+export type ThemeColors = (typeof palette)["light"] | (typeof palette)["dark"];
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {

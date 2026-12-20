@@ -2,41 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
-/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. LIFEOS: an instrument
-   panel at night. Midnight ground, electric blue on the day ring, the main action and what is selected. */
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. LIFEOS: activity rings at
+   night. Charcoal ground, lime on the day ring, the main action and what is selected; cyan and orange are the second
+   and third ring colours. */
 @layer base {
   :root {
-    --background: 244 246 251;
-    --foreground: 10 16 32;
+    --background: 245 247 242;
+    --foreground: 14 20 13;
     --card: 255 255 255;
-    --card-foreground: 10 16 32;
-    --primary: 29 92 232;
+    --card-foreground: 14 20 13;
+    --primary: 61 122 0;
     --primary-foreground: 255 255 255;
-    --secondary: 228 233 244;
-    --secondary-foreground: 10 16 32;
-    --muted: 228 233 244;
-    --muted-foreground: 85 96 122;
+    --secondary: 230 235 224;
+    --secondary-foreground: 14 20 13;
+    --muted: 230 235 224;
+    --muted-foreground: 84 96 82;
     --destructive: 209 26 42;
     --destructive-foreground: 255 255 255;
-    --border: 221 227 239;
-    --input: 233 237 246;
+    --border: 221 227 214;
+    --input: 235 239 230;
+    --accent2: 11 126 143;
+    --accent3: 184 88 0;
   }
 
   .dark:root {
-    --background: 7 11 20;
-    --foreground: 242 246 255;
-    --card: 16 24 40;
-    --card-foreground: 242 246 255;
-    --primary: 91 157 255;
-    --primary-foreground: 4 18 43;
-    --secondary: 23 34 56;
-    --secondary-foreground: 242 246 255;
-    --muted: 23 34 56;
-    --muted-foreground: 154 167 194;
+    --background: 10 13 11;
+    --foreground: 243 247 242;
+    --card: 20 25 22;
+    --card-foreground: 243 247 242;
+    --primary: 184 242 60;
+    --primary-foreground: 13 21 3;
+    --secondary: 30 37 33;
+    --secondary-foreground: 243 247 242;
+    --muted: 30 37 33;
+    --muted-foreground: 156 168 158;
     --destructive: 255 90 79;
     --destructive-foreground: 26 5 3;
-    --border: 30 42 66;
-    --input: 19 29 49;
+    --border: 40 49 43;
+    --input: 25 31 27;
+    --accent2: 46 211 230;
+    --accent3: 255 154 61;
   }
 }
 

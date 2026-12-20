@@ -35,7 +35,7 @@ export function FloatingTabBar({
   const insets = useSafeAreaInsets();
   useToastClearance(BAR_HEIGHT + BAR_GAP);
   const glass = {
-    backgroundColor: dark ? "rgba(36,36,38,0.82)" : "rgba(255,255,255,0.86)",
+    backgroundColor: dark ? "rgba(22,28,24,0.86)" : "rgba(255,255,255,0.88)",
     borderWidth: 0.5,
     borderColor: dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)",
     ...(Platform.OS === "web"
@@ -87,7 +87,8 @@ export function FloatingTabBar({
             flexDirection: "row",
             alignItems: "center",
             gap: 12,
-            maxWidth: "100%",
+            width: "100%",
+            maxWidth: 480,
           }}
         >
           <View
@@ -99,7 +100,7 @@ export function FloatingTabBar({
                 height: BAR_HEIGHT,
                 padding: 4,
                 gap: 2,
-                flexShrink: 1,
+                flex: 1,
                 borderRadius: BAR_HEIGHT / 2,
               },
             ]}
@@ -131,18 +132,15 @@ export function FloatingTabBar({
                   accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
                   onPress={onPress}
                   style={{
-                    minWidth: 50,
+                    // Equal shares of the bar, so the five labels sit evenly whatever their length.
+                    flex: 1,
+                    minWidth: 0,
                     minHeight: 44,
-                    paddingHorizontal: 3,
                     borderRadius: (BAR_HEIGHT - 8) / 2,
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 2,
-                    backgroundColor: focused
-                      ? dark
-                        ? "rgba(255,255,255,0.12)"
-                        : "rgba(0,0,0,0.06)"
-                      : "transparent",
+                    backgroundColor: focused ? `${colors.primary}26` : "transparent",
                   }}
                 >
                   <View>
@@ -189,21 +187,20 @@ export function FloatingTabBar({
               accessibilityRole="button"
               accessibilityLabel={action.title}
               onPress={() => router.push(action.href)}
-              style={[
-                glass,
-                {
-                  width: BAR_HEIGHT,
-                  height: BAR_HEIGHT,
-                  borderRadius: BAR_HEIGHT / 2,
-                  alignItems: "center",
-                  justifyContent: "center",
-                },
-              ]}
+              style={{
+                width: BAR_HEIGHT,
+                height: BAR_HEIGHT,
+                borderRadius: BAR_HEIGHT / 2,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: colors.primary,
+                ...({ boxShadow: `0 6px 22px ${colors.primary}55` } as object),
+              }}
             >
               <SymbolView
                 name={{ web: action.web } as never}
-                tintColor={colors.primary}
-                size={26}
+                tintColor={colors.primaryForeground}
+                size={28}
               />
             </Pressable>
           ) : null}

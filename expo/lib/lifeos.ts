@@ -1,12 +1,14 @@
 // LIFEOS: design your day. Shared look and wording for habits: hues, states, schedules and dates.
+import type { SFSymbol } from "expo-symbols";
+
 import type { ListHabitsOutput } from "./api.gen";
 import { useAppColorScheme, useThemeColors } from "./theme";
 
 export type Habit = ListHabitsOutput["habits"][number];
 
 const hues = {
-  dark: { blue: "#5b9dff", cyan: "#3ccfe0", violet: "#a48bff", green: "#4cd08a", orange: "#ffa24a", pink: "#ff7eb6" },
-  light: { blue: "#1d5ce8", cyan: "#0b8a9c", violet: "#6b46e0", green: "#12855a", orange: "#c25e00", pink: "#c9287a" },
+  dark: { blue: "#5b9dff", cyan: "#2ed3e6", violet: "#a48bff", green: "#b8f23c", orange: "#ff9a3d", pink: "#ff7eb6" },
+  light: { blue: "#1d5ce8", cyan: "#0b7e8f", violet: "#6b46e0", green: "#3d7a00", orange: "#b85800", pink: "#c9287a" },
 } as const;
 
 export const HABIT_COLORS = ["blue", "cyan", "violet", "green", "orange", "pink"] as const;
@@ -232,5 +234,39 @@ export function difficultyLabel(difficulty: string): string {
       return "Advanced";
     default:
       return "Other";
+  }
+}
+
+/** Minutes after midnight for a stored 24-hour time ("16:45"). */
+export function minutesOf(time: string): number {
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+}
+
+/** The meal that comes up next on the person's own clock. */
+export function nextSlot<T extends { time: string }>(slots: readonly T[], now = new Date()): T | null {
+  const minute = now.getHours() * 60 + now.getMinutes();
+  let best: { slot: T; wait: number } | null = null;
+  for (const slot of slots) {
+    const wait = (minutesOf(slot.time) - minute + 1440) % 1440;
+    if (!best || wait < best.wait) best = { slot, wait };
+  }
+  return best?.slot ?? null;
+}
+
+/** A symbol for a habit, from what it is about, else from how it is tracked. */
+export function habitSymbol(habit: Pick<Habit, "category" | "trackingType">): SFSymbol {
+  switch (habit.category.toLowerCase()) {
+    case "health":
+      return "heart";
+    case "fitness":
+      return "figure.run";
+    case "learning":
+      return "book";
+    case "mind":
+      return "brain.head.profile";
+    case "work":
+      return "briefcase";
+    default:
+      return habit.trackingType === "duration" ? "timer" : habit.trackingType === "number" ? "gauge" : "checkmark.circle";
   }
 }
