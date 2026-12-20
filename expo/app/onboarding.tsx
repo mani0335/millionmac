@@ -1,5 +1,5 @@
 import { Redirect, router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,7 +13,14 @@ import { useToast } from "@/components/ui/Toast";
 import { createHabit, getProfile, updateProfile } from "@/lib/api.gen";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { FOCUS_AREAS, type HabitColor, type HabitIdea, ideasFor, localDate, TIMES_OF_DAY } from "@/lib/lifeos";
+import {
+  FOCUS_AREAS,
+  type HabitColor,
+  type HabitIdea,
+  ideasFor,
+  localDate,
+  TIMES_OF_DAY,
+} from "@/lib/lifeos";
 import { markOnboarded } from "@/lib/onboarding";
 import { useSession } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
@@ -35,7 +42,9 @@ const toDate = (time: string) => {
 const toTime = (d: Date) => `${two(d.getHours())}:${two(d.getMinutes())}`;
 
 const ideaLabel = (idea: HabitIdea) =>
-  idea.trackingType === "check" ? idea.name : `${idea.name} · ${idea.target} ${idea.unit ?? ""}`.trim();
+  idea.trackingType === "check"
+    ? idea.name
+    : `${idea.name} · ${idea.target} ${idea.unit ?? ""}`.trim();
 
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
@@ -46,6 +55,10 @@ export default function OnboardingScreen() {
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Saved answers are read first, so nothing typed on an earlier visit is overwritten by a default.
+  const [ready, setReady] = useState(false);
+  // The habit already created in this visit, so a retry after a failed save never adds it twice.
+  const createdHabit = useRef<string | null>(null);
 
   // Profile
   const [name, setName] = useState("");
@@ -76,7 +89,10 @@ export default function OnboardingScreen() {
         if (p.peakTime && p.peakTime !== "__unknown__") setPeak(p.peakTime);
         if (p.focusAreas.length) setFocus((v) => (v.length ? v : p.focusAreas));
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (live) setReady(true);
+      });
     return () => {
       live = false;
     };
@@ -119,28 +135,38 @@ export default function OnboardingScreen() {
     if (withHabit) {
       if (!cleanName) return setError("Pick an idea above or give your habit a name.");
       if (tracking !== "check" && !(amount > 0)) {
-        return setError(tracking === "duration" ? "Enter how many minutes, for example 15." : "Enter a target amount, for example 20.");
+        return setError(
+          tracking === "duration"
+            ? "Enter how many minutes, for example 15."
+            : "Enter a target amount, for example 20.",
+        );
       }
     }
     setError(null);
     setBusy(true);
     try {
-      if (withHabit) {
-        await createHabit({
-          name: cleanName,
-          description: null,
-          category,
-          color,
-          trackingType: tracking,
-          target: amount,
-          unit: tracking === "number" ? unit.trim() || null : tracking === "duration" ? "min" : null,
-          scheduleType: schedule,
-          scheduleDays: [],
-          timeOfDay: peak,
-          startDate: localDate(),
-        });
+      const habit = {
+        name: cleanName,
+        description: null,
+        category,
+        color,
+        trackingType: tracking,
+        target: amount,
+        unit: tracking === "number" ? unit.trim() || null : tracking === "duration" ? "min" : null,
+        scheduleType: schedule,
+        scheduleDays: [],
+        timeOfDay: peak,
+        startDate: localDate(),
+      };
+      const habitKey = JSON.stringify(habit);
+      if (withHabit && createdHabit.current !== habitKey) {
+        await createHabit(habit);
+        createdHabit.current = habitKey;
       }
-      await updateProfile({ ...profileFields(), onboarded: true });
+      // Skipping keeps only what earlier steps already saved; finishing saves every answer.
+      await updateProfile(
+        withHabit ? { ...profileFields(), onboarded: true } : { timezone, onboarded: true },
+      );
       markOnboarded();
       if (withHabit) {
         success();
@@ -156,9 +182,17 @@ export default function OnboardingScreen() {
   const last = step === STEPS - 1;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      className="bg-background"
+    >
       <View
-        style={{ ...readable, paddingTop: insets.top + space.stack, paddingHorizontal: space.margin }}
+        style={{
+          ...readable,
+          paddingTop: insets.top + space.stack,
+          paddingHorizontal: space.margin,
+        }}
         className="flex-row items-center gap-inset"
       >
         <View
@@ -168,13 +202,16 @@ export default function OnboardingScreen() {
           accessibilityLabel={`Step ${step + 1} of ${STEPS}`}
         >
           {Array.from({ length: STEPS }, (_, i) => (
-            <View key={i} className={cn("h-[4px] flex-1 rounded-full", i <= step ? "bg-primary" : "bg-muted")} />
+            <View
+              key={i}
+              className={cn("h-[4px] flex-1 rounded-full", i <= step ? "bg-primary" : "bg-muted")}
+            />
           ))}
         </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Skip setup"
-          disabled={busy}
+          disabled={busy || !ready}
           onPress={() => void finish(false)}
           className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-70"
         >
@@ -195,7 +232,10 @@ export default function OnboardingScreen() {
       >
         {step === 0 ? (
           <>
-            <Heading title="Welcome to LIFEOS" body="A minute of setup, then your first day. What should we call you?" />
+            <Heading
+              title="Welcome to LIFEOS"
+              body="A minute of setup, then your first day. What should we call you?"
+            />
             <Input
               value={name}
               onChangeText={setName}
@@ -218,9 +258,19 @@ export default function OnboardingScreen() {
               body="LIFEOS plans around when you're awake and when you do your best work."
             />
             <Card className="px-inset py-stack">
-              <DateField label="Wake up" mode="time" value={toDate(wake)} onChange={(d) => setWake(toTime(d))} />
+              <DateField
+                label="Wake up"
+                mode="time"
+                value={toDate(wake)}
+                onChange={(d) => setWake(toTime(d))}
+              />
               <View className="h-hairline bg-border" />
-              <DateField label="Bedtime" mode="time" value={toDate(sleep)} onChange={(d) => setSleep(toTime(d))} />
+              <DateField
+                label="Bedtime"
+                mode="time"
+                value={toDate(sleep)}
+                onChange={(d) => setSleep(toTime(d))}
+              />
             </Card>
             <Field label="When you're at your best">
               <SegmentedControl<TimeOfDay>
@@ -234,7 +284,10 @@ export default function OnboardingScreen() {
 
         {step === 2 ? (
           <>
-            <Heading title="What do you want more of?" body="Choose any that fit. You can change them later." />
+            <Heading
+              title="What do you want more of?"
+              body="Choose any that fit. You can change them later."
+            />
             <View className="flex-row flex-wrap gap-stack">
               {FOCUS_AREAS.map((f) => {
                 const on = focus.includes(f.value);
@@ -246,7 +299,9 @@ export default function OnboardingScreen() {
                     selected={on}
                     onPress={() => {
                       tick();
-                      setFocus((prev) => (on ? prev.filter((x) => x !== f.value) : [...prev, f.value]));
+                      setFocus((prev) =>
+                        on ? prev.filter((x) => x !== f.value) : [...prev, f.value],
+                      );
                     }}
                   />
                 );
@@ -257,10 +312,18 @@ export default function OnboardingScreen() {
 
         {step === 3 ? (
           <>
-            <Heading title="Your first habit" body="Start with one small thing you can do today. Pick an idea or write your own." />
+            <Heading
+              title="Your first habit"
+              body="Start with one small thing you can do today. Pick an idea or write your own."
+            />
             <View className="flex-row flex-wrap gap-stack">
               {ideas.map((idea) => (
-                <ChoiceChip key={idea.name} label={ideaLabel(idea)} selected={habitName.trim() === idea.name} onPress={() => pickIdea(idea)} />
+                <ChoiceChip
+                  key={idea.name}
+                  label={ideaLabel(idea)}
+                  selected={habitName.trim() === idea.name}
+                  onPress={() => pickIdea(idea)}
+                />
               ))}
             </View>
             <View className="gap-item">
@@ -288,7 +351,9 @@ export default function OnboardingScreen() {
                     value={target}
                     onChangeText={setTarget}
                     keyboardType="decimal-pad"
-                    placeholder={tracking === "duration" ? "Minutes a day, e.g. 15" : "Daily target, e.g. 20"}
+                    placeholder={
+                      tracking === "duration" ? "Minutes a day, e.g. 15" : "Daily target, e.g. 20"
+                    }
                     accessibilityLabel="Daily target"
                   />
                   {tracking === "number" ? (
@@ -321,7 +386,12 @@ export default function OnboardingScreen() {
       </ScrollView>
 
       <View
-        style={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.stack, paddingBottom: insets.bottom + space.item }}
+        style={{
+          ...readable,
+          paddingHorizontal: space.margin,
+          paddingTop: space.stack,
+          paddingBottom: insets.bottom + space.item,
+        }}
         className="gap-stack"
       >
         {error ? <Text className="text-[15px] text-destructive">{error}</Text> : null}
@@ -339,7 +409,11 @@ export default function OnboardingScreen() {
               Back
             </Button>
           ) : null}
-          <Button className="min-h-[52px] flex-1" disabled={busy} onPress={() => (last ? void finish(true) : next())}>
+          <Button
+            className="min-h-[52px] flex-1"
+            disabled={busy || !ready}
+            onPress={() => (last ? void finish(true) : next())}
+          >
             {busy ? "One moment…" : last ? "Add habit and start" : "Continue"}
           </Button>
         </View>
@@ -351,7 +425,11 @@ export default function OnboardingScreen() {
 function Heading({ title, body }: { title: string; body: string }) {
   return (
     <View className="gap-stack">
-      <Text accessibilityRole="header" className="text-[28px] font-bold text-foreground" style={{ lineHeight: 34 }}>
+      <Text
+        accessibilityRole="header"
+        className="text-[28px] font-bold text-foreground"
+        style={{ lineHeight: 34 }}
+      >
         {title}
       </Text>
       <Text className="text-[17px] text-muted-foreground">{body}</Text>

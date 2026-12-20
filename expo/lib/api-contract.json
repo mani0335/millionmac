@@ -1233,7 +1233,7 @@
     "src/routes/api/public/habit-logs.ts": "sha256:7fa85407e76a84bc71a5977c1f1bafb2636bc4b29446796ba404b3b4eb0bfc02",
     "src/routes/api/public/habits.$id.ts": "sha256:dd099e726d512aaaa43b0d23cd9fcfaf9765dd8d5ceb3a644cdfb56e94b04986",
     "src/routes/api/public/habits.ts": "sha256:ef33bf57d30ba0c548435e96902131c465bf7a818be0bf8981a6d44a942f8e78",
-    "src/routes/api/public/profile.ts": "sha256:e1699b8312352108f8e2e7e911fdafbbdd11d294516376e166b34abb46680c0d",
+    "src/routes/api/public/profile.ts": "sha256:88fa676eae8419808180f5847820619dd7478ba5a3a70e2754a6f9b7e1f42db9",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

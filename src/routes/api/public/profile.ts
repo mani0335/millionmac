@@ -43,7 +43,21 @@ export const Route = createFileRoute("/api/public/profile")({
         handler: async ({ supabase, userId }) => {
           const { data, error } = await supabase.from("profiles").select(COLUMNS).eq("id", userId).maybeSingle();
           if (error) throw error;
-          if (data) return toProfile(data);
+          if (data) {
+            if (data.onboarded_at) return toProfile(data);
+            // Someone who already has habits (for example from an older app version) is never asked to set up.
+            const habits = await supabase.from("habits").select("id", { count: "exact", head: true }).eq("user_id", userId);
+            if (habits.error) throw habits.error;
+            if (!habits.count) return toProfile(data);
+            const marked = await supabase
+              .from("profiles")
+              .update({ onboarded_at: new Date().toISOString() })
+              .eq("id", userId)
+              .select(COLUMNS)
+              .single();
+            if (marked.error) throw marked.error;
+            return toProfile(marked.data);
+          }
           const created = await supabase.from("profiles").insert({ id: userId }).select(COLUMNS).single();
           if (created.error) throw created.error;
           return toProfile(created.data);
