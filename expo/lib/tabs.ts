@@ -1,0 +1,10 @@
+import type { TabAction } from "@/components/tab-action-shared";
+
+// One list for the phones' native tab bar and the web layout.
+export const tabs = [
+  { name: "index", title: "Today", sf: { default: "sun.max", selected: "sun.max.fill" }, md: "light_mode", web: "light_mode" },
+  { name: "habits", title: "Habits", sf: { default: "checklist", selected: "checklist" }, md: "checklist", web: "checklist" },
+  { name: "profile", title: "You", sf: { default: "person", selected: "person.fill" }, md: "person", web: "person" },
+] as const;
+
+export const tabAction: TabAction = { title: "New habit", sf: "plus", md: "add", web: "add", href: "/habit" };

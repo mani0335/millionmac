@@ -10,33 +10,127 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicDayRouteImport } from './routes/api/public/day'
+import { Route as ApiPublicHabitLogsRouteImport } from './routes/api/public/habit-logs'
+import { Route as ApiPublicHabitsRouteImport } from './routes/api/public/habits'
+import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicHabitsIdRouteImport } from './routes/api/public/habits.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDayRoute = ApiPublicDayRouteImport.update({
+  id: '/api/public/day',
+  path: '/api/public/day',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHabitLogsRoute = ApiPublicHabitLogsRouteImport.update({
+  id: '/api/public/habit-logs',
+  path: '/api/public/habit-logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHabitsRoute = ApiPublicHabitsRouteImport.update({
+  id: '/api/public/habits',
+  path: '/api/public/habits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProfileRoute = ApiPublicProfileRouteImport.update({
+  id: '/api/public/profile',
+  path: '/api/public/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHabitsIdRoute = ApiPublicHabitsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicHabitsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/day': typeof ApiPublicDayRoute
+  '/api/public/habit-logs': typeof ApiPublicHabitLogsRoute
+  '/api/public/habits': typeof ApiPublicHabitsRouteWithChildren
+  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/habits/$id': typeof ApiPublicHabitsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/day': typeof ApiPublicDayRoute
+  '/api/public/habit-logs': typeof ApiPublicHabitLogsRoute
+  '/api/public/habits': typeof ApiPublicHabitsRouteWithChildren
+  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/habits/$id': typeof ApiPublicHabitsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/day': typeof ApiPublicDayRoute
+  '/api/public/habit-logs': typeof ApiPublicHabitLogsRoute
+  '/api/public/habits': typeof ApiPublicHabitsRouteWithChildren
+  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/habits/$id': typeof ApiPublicHabitsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/account'
+    | '/api/public/day'
+    | '/api/public/habit-logs'
+    | '/api/public/habits'
+    | '/api/public/profile'
+    | '/api/public/version'
+    | '/api/public/habits/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/account'
+    | '/api/public/day'
+    | '/api/public/habit-logs'
+    | '/api/public/habits'
+    | '/api/public/profile'
+    | '/api/public/version'
+    | '/api/public/habits/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/account'
+    | '/api/public/day'
+    | '/api/public/habit-logs'
+    | '/api/public/habits'
+    | '/api/public/profile'
+    | '/api/public/version'
+    | '/api/public/habits/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicDayRoute: typeof ApiPublicDayRoute
+  ApiPublicHabitLogsRoute: typeof ApiPublicHabitLogsRoute
+  ApiPublicHabitsRoute: typeof ApiPublicHabitsRouteWithChildren
+  ApiPublicProfileRoute: typeof ApiPublicProfileRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +142,78 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/day': {
+      id: '/api/public/day'
+      path: '/api/public/day'
+      fullPath: '/api/public/day'
+      preLoaderRoute: typeof ApiPublicDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/habit-logs': {
+      id: '/api/public/habit-logs'
+      path: '/api/public/habit-logs'
+      fullPath: '/api/public/habit-logs'
+      preLoaderRoute: typeof ApiPublicHabitLogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/habits': {
+      id: '/api/public/habits'
+      path: '/api/public/habits'
+      fullPath: '/api/public/habits'
+      preLoaderRoute: typeof ApiPublicHabitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/profile': {
+      id: '/api/public/profile'
+      path: '/api/public/profile'
+      fullPath: '/api/public/profile'
+      preLoaderRoute: typeof ApiPublicProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/habits/$id': {
+      id: '/api/public/habits/$id'
+      path: '/$id'
+      fullPath: '/api/public/habits/$id'
+      preLoaderRoute: typeof ApiPublicHabitsIdRouteImport
+      parentRoute: typeof ApiPublicHabitsRoute
+    }
   }
 }
 
+interface ApiPublicHabitsRouteChildren {
+  ApiPublicHabitsIdRoute: typeof ApiPublicHabitsIdRoute
+}
+
+const ApiPublicHabitsRouteChildren: ApiPublicHabitsRouteChildren = {
+  ApiPublicHabitsIdRoute: ApiPublicHabitsIdRoute,
+}
+
+const ApiPublicHabitsRouteWithChildren = ApiPublicHabitsRoute._addFileChildren(
+  ApiPublicHabitsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicDayRoute: ApiPublicDayRoute,
+  ApiPublicHabitLogsRoute: ApiPublicHabitLogsRoute,
+  ApiPublicHabitsRoute: ApiPublicHabitsRouteWithChildren,
+  ApiPublicProfileRoute: ApiPublicProfileRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
