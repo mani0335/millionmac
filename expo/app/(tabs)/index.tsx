@@ -56,11 +56,17 @@ export default function TodayScreen() {
   const [name, setName] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const dateRef = useRef(localDate());
+  // Bumped by every write, so a load that started before it cannot overwrite what was just tapped.
+  const writes = useRef(0);
+  const latest = useRef<GetDayOutput | null>(null);
+  latest.current = day;
 
   const load = useCallback(async () => {
     dateRef.current = localDate();
+    const started = writes.current;
     try {
       const next = await getDay({ date: dateRef.current });
+      if (started !== writes.current) return;
       setDay(next);
       setFailed(false);
     } catch {
@@ -84,6 +90,7 @@ export default function TodayScreen() {
         setDay((d) =>
           d ? { ...d, items: d.items.map((i) => (i.habit.id === item.habit.id ? { ...i, log } : i)) } : d,
         );
+      writes.current += 1;
       apply(next);
       try {
         await setHabitLog({
@@ -126,7 +133,9 @@ export default function TodayScreen() {
   const addStep = useCallback(
     (item: Item) => {
       tick();
-      const value = Math.min(item.habit.target, (item.log?.value ?? 0) + stepFor(item.habit));
+      // Read the value on screen now, so two quick taps add twice.
+      const shown = latest.current?.items.find((i) => i.habit.id === item.habit.id)?.log?.value ?? item.log?.value ?? 0;
+      const value = Math.min(item.habit.target, shown + stepFor(item.habit));
       void write(item, { status: value >= item.habit.target ? "completed" : "in_progress", value, note: null });
     },
     [write],

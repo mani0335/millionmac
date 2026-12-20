@@ -80,17 +80,17 @@ export function toHabit(row: HabitRow) {
 }
 
 export function toHabitRow(input: {
-  name?: string;
-  description?: string | null;
-  category?: string;
-  color?: string;
-  trackingType?: string;
-  target?: number;
-  unit?: string | null;
-  scheduleType?: string;
-  scheduleDays?: number[];
-  timeOfDay?: string;
-  status?: string;
+  name?: string | undefined;
+  description?: string | null | undefined;
+  category?: string | undefined;
+  color?: string | undefined;
+  trackingType?: string | undefined;
+  target?: number | undefined;
+  unit?: string | null | undefined;
+  scheduleType?: string | undefined;
+  scheduleDays?: number[] | undefined;
+  timeOfDay?: string | undefined;
+  status?: string | undefined;
 }) {
   return {
     name: input.name,

@@ -211,7 +211,7 @@ export default function HabitScreen() {
               {tracking !== "check" ? (
                 <View className="flex-row gap-item">
                   <Input
-                    className="flex-1"
+                    className="min-w-0 flex-1"
                     value={target}
                     onChangeText={setTarget}
                     keyboardType="decimal-pad"
@@ -220,7 +220,7 @@ export default function HabitScreen() {
                   />
                   {tracking === "number" ? (
                     <Input
-                      className="flex-1"
+                      className="min-w-0 flex-1"
                       value={unit}
                       onChangeText={setUnit}
                       placeholder="Unit, e.g. pages"
