@@ -14,6 +14,115 @@ export type Database = {
   }
   public: {
     Tables: {
+      food_logs: {
+        Row: {
+          created_at: string
+          food_id: string
+          id: string
+          log_date: string
+          meal: string
+          servings: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          food_id: string
+          id?: string
+          log_date: string
+          meal: string
+          servings: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          food_id?: string
+          id?: string
+          log_date?: string
+          meal?: string
+          servings?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_logs_food_id_fkey"
+            columns: ["food_id"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      foods: {
+        Row: {
+          carbs_100g: number
+          created_at: string
+          diet: string
+          fat_100g: number
+          fiber_100g: number | null
+          food_group: string
+          id: string
+          image_url: string | null
+          kcal_100g: number
+          micros_100g: NonNullable<Json>
+          name: string
+          protein_100g: number
+          serving_grams: number
+          serving_label: string
+          slug: string
+          sort_order: number
+          source: string
+          source_id: string | null
+          source_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          carbs_100g: number
+          created_at?: string
+          diet: string
+          fat_100g: number
+          fiber_100g?: number | null
+          food_group: string
+          id?: string
+          image_url?: string | null
+          kcal_100g: number
+          micros_100g?: NonNullable<Json>
+          name: string
+          protein_100g: number
+          serving_grams: number
+          serving_label: string
+          slug: string
+          sort_order?: number
+          source?: string
+          source_id?: string | null
+          source_name?: string | null
+        }
+        Update: {
+          carbs_100g?: number
+          created_at?: string
+          diet?: string
+          fat_100g?: number
+          fiber_100g?: number | null
+          food_group?: string
+          id?: string
+          image_url?: string | null
+          kcal_100g?: number
+          micros_100g?: NonNullable<Json>
+          name?: string
+          protein_100g?: number
+          serving_grams?: number
+          serving_label?: string
+          slug?: string
+          sort_order?: number
+          source?: string
+          source_id?: string | null
+          source_name?: string | null
+        }
+        Relationships: []
+      }
       habit_logs: {
         Row: {
           created_at: string
@@ -119,41 +228,71 @@ export type Database = {
       }
       profiles: {
         Row: {
+          activity_level: string | null
+          allergies: string | null
+          birth_year: number | null
           created_at: string
+          diet_preference: string | null
+          fitness_goal: string | null
           focus_areas: string[]
           full_name: string | null
+          height_cm: number | null
           id: string
+          lifestyle: string | null
           onboarded_at: string | null
           peak_time: string | null
+          sex: string | null
           sleep_time: string | null
+          target_weight_kg: number | null
           timezone: string
           updated_at: string
           wake_time: string | null
+          weight_kg: number | null
         }
         ComputedFields: never
         Insert: {
+          activity_level?: string | null
+          allergies?: string | null
+          birth_year?: number | null
           created_at?: string
+          diet_preference?: string | null
+          fitness_goal?: string | null
           focus_areas?: string[]
           full_name?: string | null
+          height_cm?: number | null
           id: string
+          lifestyle?: string | null
           onboarded_at?: string | null
           peak_time?: string | null
+          sex?: string | null
           sleep_time?: string | null
+          target_weight_kg?: number | null
           timezone?: string
           updated_at?: string
           wake_time?: string | null
+          weight_kg?: number | null
         }
         Update: {
+          activity_level?: string | null
+          allergies?: string | null
+          birth_year?: number | null
           created_at?: string
+          diet_preference?: string | null
+          fitness_goal?: string | null
           focus_areas?: string[]
           full_name?: string | null
+          height_cm?: number | null
           id?: string
+          lifestyle?: string | null
           onboarded_at?: string | null
           peak_time?: string | null
+          sex?: string | null
           sleep_time?: string | null
+          target_weight_kg?: number | null
           timezone?: string
           updated_at?: string
           wake_time?: string | null
+          weight_kg?: number | null
         }
         Relationships: []
       }

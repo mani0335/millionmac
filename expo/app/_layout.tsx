@@ -96,6 +96,10 @@ export default function RootLayout() {
                     >
                       <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
                       <Stack.Screen name="habit" options={{ presentation: "modal", headerShown: true, title: "Habit" }} />
+                      <Stack.Screen name="foods/index" options={{ headerShown: true, title: "Food library" }} />
+                      <Stack.Screen name="foods/[id]" options={{ headerShown: true, title: "" }} />
+                      <Stack.Screen name="body" options={{ headerShown: true, title: "Lifestyle and body" }} />
+                      <Stack.Screen name="targets" options={{ headerShown: true, title: "Your targets" }} />
                       <Stack.Screen name="privacy" options={{ headerShown: true, title: "Privacy" }} />
                     </Stack>
                   </LovableApiGate>

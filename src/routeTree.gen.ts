@@ -12,10 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicDayRouteImport } from './routes/api/public/day'
+import { Route as ApiPublicFoodLogsRouteImport } from './routes/api/public/food-logs'
+import { Route as ApiPublicFoodsRouteImport } from './routes/api/public/foods'
 import { Route as ApiPublicHabitLogsRouteImport } from './routes/api/public/habit-logs'
 import { Route as ApiPublicHabitsRouteImport } from './routes/api/public/habits'
+import { Route as ApiPublicNutritionDayRouteImport } from './routes/api/public/nutrition-day'
 import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicFoodLogsIdRouteImport } from './routes/api/public/food-logs.$id'
+import { Route as ApiPublicFoodsIdRouteImport } from './routes/api/public/foods.$id'
 import { Route as ApiPublicHabitsIdRouteImport } from './routes/api/public/habits.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -33,6 +38,16 @@ const ApiPublicDayRoute = ApiPublicDayRouteImport.update({
   path: '/api/public/day',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFoodLogsRoute = ApiPublicFoodLogsRouteImport.update({
+  id: '/api/public/food-logs',
+  path: '/api/public/food-logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFoodsRoute = ApiPublicFoodsRouteImport.update({
+  id: '/api/public/foods',
+  path: '/api/public/foods',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHabitLogsRoute = ApiPublicHabitLogsRouteImport.update({
   id: '/api/public/habit-logs',
   path: '/api/public/habit-logs',
@@ -41,6 +56,11 @@ const ApiPublicHabitLogsRoute = ApiPublicHabitLogsRouteImport.update({
 const ApiPublicHabitsRoute = ApiPublicHabitsRouteImport.update({
   id: '/api/public/habits',
   path: '/api/public/habits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNutritionDayRoute = ApiPublicNutritionDayRouteImport.update({
+  id: '/api/public/nutrition-day',
+  path: '/api/public/nutrition-day',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicProfileRoute = ApiPublicProfileRouteImport.update({
@@ -53,6 +73,16 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFoodLogsIdRoute = ApiPublicFoodLogsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicFoodLogsRoute,
+} as any)
+const ApiPublicFoodsIdRoute = ApiPublicFoodsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicFoodsRoute,
+} as any)
 const ApiPublicHabitsIdRoute = ApiPublicHabitsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -63,20 +93,30 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/day': typeof ApiPublicDayRoute
+  '/api/public/food-logs': typeof ApiPublicFoodLogsRouteWithChildren
+  '/api/public/foods': typeof ApiPublicFoodsRouteWithChildren
   '/api/public/habit-logs': typeof ApiPublicHabitLogsRoute
   '/api/public/habits': typeof ApiPublicHabitsRouteWithChildren
+  '/api/public/nutrition-day': typeof ApiPublicNutritionDayRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/food-logs/$id': typeof ApiPublicFoodLogsIdRoute
+  '/api/public/foods/$id': typeof ApiPublicFoodsIdRoute
   '/api/public/habits/$id': typeof ApiPublicHabitsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/day': typeof ApiPublicDayRoute
+  '/api/public/food-logs': typeof ApiPublicFoodLogsRouteWithChildren
+  '/api/public/foods': typeof ApiPublicFoodsRouteWithChildren
   '/api/public/habit-logs': typeof ApiPublicHabitLogsRoute
   '/api/public/habits': typeof ApiPublicHabitsRouteWithChildren
+  '/api/public/nutrition-day': typeof ApiPublicNutritionDayRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/food-logs/$id': typeof ApiPublicFoodLogsIdRoute
+  '/api/public/foods/$id': typeof ApiPublicFoodsIdRoute
   '/api/public/habits/$id': typeof ApiPublicHabitsIdRoute
 }
 export interface FileRoutesById {
@@ -84,10 +124,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/day': typeof ApiPublicDayRoute
+  '/api/public/food-logs': typeof ApiPublicFoodLogsRouteWithChildren
+  '/api/public/foods': typeof ApiPublicFoodsRouteWithChildren
   '/api/public/habit-logs': typeof ApiPublicHabitLogsRoute
   '/api/public/habits': typeof ApiPublicHabitsRouteWithChildren
+  '/api/public/nutrition-day': typeof ApiPublicNutritionDayRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/food-logs/$id': typeof ApiPublicFoodLogsIdRoute
+  '/api/public/foods/$id': typeof ApiPublicFoodsIdRoute
   '/api/public/habits/$id': typeof ApiPublicHabitsIdRoute
 }
 export interface FileRouteTypes {
@@ -96,30 +141,45 @@ export interface FileRouteTypes {
     | '/'
     | '/api/public/account'
     | '/api/public/day'
+    | '/api/public/food-logs'
+    | '/api/public/foods'
     | '/api/public/habit-logs'
     | '/api/public/habits'
+    | '/api/public/nutrition-day'
     | '/api/public/profile'
     | '/api/public/version'
+    | '/api/public/food-logs/$id'
+    | '/api/public/foods/$id'
     | '/api/public/habits/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/api/public/account'
     | '/api/public/day'
+    | '/api/public/food-logs'
+    | '/api/public/foods'
     | '/api/public/habit-logs'
     | '/api/public/habits'
+    | '/api/public/nutrition-day'
     | '/api/public/profile'
     | '/api/public/version'
+    | '/api/public/food-logs/$id'
+    | '/api/public/foods/$id'
     | '/api/public/habits/$id'
   id:
     | '__root__'
     | '/'
     | '/api/public/account'
     | '/api/public/day'
+    | '/api/public/food-logs'
+    | '/api/public/foods'
     | '/api/public/habit-logs'
     | '/api/public/habits'
+    | '/api/public/nutrition-day'
     | '/api/public/profile'
     | '/api/public/version'
+    | '/api/public/food-logs/$id'
+    | '/api/public/foods/$id'
     | '/api/public/habits/$id'
   fileRoutesById: FileRoutesById
 }
@@ -127,8 +187,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicDayRoute: typeof ApiPublicDayRoute
+  ApiPublicFoodLogsRoute: typeof ApiPublicFoodLogsRouteWithChildren
+  ApiPublicFoodsRoute: typeof ApiPublicFoodsRouteWithChildren
   ApiPublicHabitLogsRoute: typeof ApiPublicHabitLogsRoute
   ApiPublicHabitsRoute: typeof ApiPublicHabitsRouteWithChildren
+  ApiPublicNutritionDayRoute: typeof ApiPublicNutritionDayRoute
   ApiPublicProfileRoute: typeof ApiPublicProfileRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
@@ -156,6 +219,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/food-logs': {
+      id: '/api/public/food-logs'
+      path: '/api/public/food-logs'
+      fullPath: '/api/public/food-logs'
+      preLoaderRoute: typeof ApiPublicFoodLogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/foods': {
+      id: '/api/public/foods'
+      path: '/api/public/foods'
+      fullPath: '/api/public/foods'
+      preLoaderRoute: typeof ApiPublicFoodsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/habit-logs': {
       id: '/api/public/habit-logs'
       path: '/api/public/habit-logs'
@@ -168,6 +245,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/habits'
       fullPath: '/api/public/habits'
       preLoaderRoute: typeof ApiPublicHabitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/nutrition-day': {
+      id: '/api/public/nutrition-day'
+      path: '/api/public/nutrition-day'
+      fullPath: '/api/public/nutrition-day'
+      preLoaderRoute: typeof ApiPublicNutritionDayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/profile': {
@@ -184,6 +268,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/food-logs/$id': {
+      id: '/api/public/food-logs/$id'
+      path: '/$id'
+      fullPath: '/api/public/food-logs/$id'
+      preLoaderRoute: typeof ApiPublicFoodLogsIdRouteImport
+      parentRoute: typeof ApiPublicFoodLogsRoute
+    }
+    '/api/public/foods/$id': {
+      id: '/api/public/foods/$id'
+      path: '/$id'
+      fullPath: '/api/public/foods/$id'
+      preLoaderRoute: typeof ApiPublicFoodsIdRouteImport
+      parentRoute: typeof ApiPublicFoodsRoute
+    }
     '/api/public/habits/$id': {
       id: '/api/public/habits/$id'
       path: '/$id'
@@ -193,6 +291,29 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ApiPublicFoodLogsRouteChildren {
+  ApiPublicFoodLogsIdRoute: typeof ApiPublicFoodLogsIdRoute
+}
+
+const ApiPublicFoodLogsRouteChildren: ApiPublicFoodLogsRouteChildren = {
+  ApiPublicFoodLogsIdRoute: ApiPublicFoodLogsIdRoute,
+}
+
+const ApiPublicFoodLogsRouteWithChildren =
+  ApiPublicFoodLogsRoute._addFileChildren(ApiPublicFoodLogsRouteChildren)
+
+interface ApiPublicFoodsRouteChildren {
+  ApiPublicFoodsIdRoute: typeof ApiPublicFoodsIdRoute
+}
+
+const ApiPublicFoodsRouteChildren: ApiPublicFoodsRouteChildren = {
+  ApiPublicFoodsIdRoute: ApiPublicFoodsIdRoute,
+}
+
+const ApiPublicFoodsRouteWithChildren = ApiPublicFoodsRoute._addFileChildren(
+  ApiPublicFoodsRouteChildren,
+)
 
 interface ApiPublicHabitsRouteChildren {
   ApiPublicHabitsIdRoute: typeof ApiPublicHabitsIdRoute
@@ -210,8 +331,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicDayRoute: ApiPublicDayRoute,
+  ApiPublicFoodLogsRoute: ApiPublicFoodLogsRouteWithChildren,
+  ApiPublicFoodsRoute: ApiPublicFoodsRouteWithChildren,
   ApiPublicHabitLogsRoute: ApiPublicHabitLogsRoute,
   ApiPublicHabitsRoute: ApiPublicHabitsRouteWithChildren,
+  ApiPublicNutritionDayRoute: ApiPublicNutritionDayRoute,
   ApiPublicProfileRoute: ApiPublicProfileRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }

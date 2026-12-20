@@ -131,3 +131,66 @@ export function ideasFor(focusAreas: readonly string[]): HabitIdea[] {
   if (picked.length) return picked.slice(0, 6);
   return FOCUS_AREAS.map((f) => HABIT_IDEAS.find((i) => i.focus === f.value)).filter((i): i is HabitIdea => !!i);
 }
+
+/** Meals of the day, in the order a day usually runs. */
+export const MEALS = [
+  { value: "breakfast", label: "Breakfast" },
+  { value: "first_meal", label: "First meal after waking" },
+  { value: "lunch", label: "Lunch" },
+  { value: "snack", label: "Evening snack" },
+  { value: "pre_workout", label: "Pre-workout" },
+  { value: "post_workout", label: "Post-workout" },
+  { value: "dinner", label: "Dinner" },
+  { value: "shift_meal", label: "Shift-time meal" },
+] as const;
+export type MealValue = (typeof MEALS)[number]["value"];
+
+export function mealLabel(meal: string): string {
+  return MEALS.find((m) => m.value === meal)?.label ?? "Other";
+}
+
+/** The meal most people are logging at this hour; the person can change it. */
+export function mealForHour(hour: number): MealValue {
+  if (hour < 11) return "breakfast";
+  if (hour < 16) return "lunch";
+  if (hour < 19) return "snack";
+  return "dinner";
+}
+
+export const FOOD_GROUPS = [
+  { value: "protein", label: "Protein" },
+  { value: "carbs", label: "Carbs" },
+  { value: "fats", label: "Healthy fats" },
+  { value: "fruit", label: "Fruit" },
+  { value: "vegetables", label: "Vegetables" },
+] as const;
+
+export function dietLabel(diet: string): string {
+  switch (diet) {
+    case "vegan":
+      return "Vegan";
+    case "vegetarian":
+      return "Vegetarian";
+    case "egg":
+      return "Contains egg";
+    case "non_vegetarian":
+      return "Non-vegetarian";
+    default:
+      return "Other";
+  }
+}
+
+/** Whether a food fits the diet a person follows. Mixed and non-vegetarian diets fit everything. */
+export function fitsDiet(foodDiet: string, preference: string | null): boolean {
+  if (preference === "vegan") return foodDiet === "vegan";
+  if (preference === "vegetarian") return foodDiet === "vegan" || foodDiet === "vegetarian";
+  return true;
+}
+
+export function formatKcal(n: number): string {
+  return Math.round(n).toLocaleString("en-US");
+}
+
+export function formatServings(n: number): string {
+  return Number.isInteger(n) ? String(n) : String(n).replace(/\.5$/, "½").replace(/^0½$/, "½");
+}

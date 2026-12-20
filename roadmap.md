@@ -1,11 +1,18 @@
 # LIFEOS roadmap
 
-Done: sign-in, profile, Today (day ring, counts, week, streak), habits (create, edit, pause, archive, delete), daily tracking with undo, onboarding (name, day, focus areas, guided first habit).
+Done: sign-in, profile, Today (day ring, counts, week, streak), habits (create, edit, pause, archive, delete), daily tracking with undo, onboarding (name, day, focus areas, guided first habit), lifestyle and body details, Nutrition (estimated targets with explanation, food library of 36 USDA foods with photos, food pages, meal logging).
 
-Open (from the brief, in its phase order):
-- Forgot password, Google sign-in, notification preferences in the profile (with reminders)
+Open, second brief (lifestyle, nutrition, gym):
+- Nutrition: paneer and more Indian foods (need a reliable source, e.g. IFCT), custom foods, custom meal times, micronutrient targets, water logging, AI diet planner and grocery lists
+- Lifestyle profile: work and study details (shift times, working days, classes, exams), sleep target
+- Shift-based routine: personal day boundary, schedules crossing midnight, rotating shifts, conflict and short-sleep warnings
+- Gym & Fitness: exercise library and pages, muscle explorer, weekly plan, workout logging, personal records (needs licensed exercise videos and accurate anatomy art)
+- Fitness progress: weight entries and chart, comparisons, private progress photos
+- Workout and diet sync, Work & Study Center, LIFEOS Coach, reminders
+
+Open, first brief:
+- Forgot password, Google sign-in, notification preferences
 - More habit options: reminders, every-X-days and monthly schedules, end date, priority, icons
-- Phase 2: calendar, tasks and projects, goals, focus timer, journal
-- Phase 3: analytics and charts, reports, achievements
-- Phase 4: LIFEOS AI assistant
-- Phase 5: notifications, offline use, store listing
+- Calendar, tasks and projects, goals, focus timer, journal
+- Analytics and charts, reports, achievements
+- Notifications, offline use, store listing

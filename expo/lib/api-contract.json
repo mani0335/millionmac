@@ -3,6 +3,196 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "addFoodLog",
+      "method": "POST",
+      "path": "/api/public/food-logs",
+      "file": "src/routes/api/public/food-logs.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "first_meal",
+              "lunch",
+              "snack",
+              "pre_workout",
+              "post_workout",
+              "dinner",
+              "shift_meal"
+            ]
+          },
+          "foodId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "servings": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "date",
+          "meal",
+          "foodId",
+          "servings"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "first_meal",
+              "lunch",
+              "snack",
+              "pre_workout",
+              "post_workout",
+              "dinner",
+              "shift_meal"
+            ]
+          },
+          "servings": {
+            "type": "number"
+          },
+          "food": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string",
+                "enum": [
+                  "protein",
+                  "carbs",
+                  "fats",
+                  "fruit",
+                  "vegetables"
+                ]
+              },
+              "diet": {
+                "type": "string",
+                "enum": [
+                  "vegan",
+                  "vegetarian",
+                  "egg",
+                  "non_vegetarian"
+                ]
+              },
+              "servingLabel": {
+                "type": "string"
+              },
+              "servingGrams": {
+                "type": "number"
+              },
+              "perServing": {
+                "type": "object",
+                "properties": {
+                  "calories": {
+                    "type": "number"
+                  },
+                  "protein": {
+                    "type": "number"
+                  },
+                  "carbs": {
+                    "type": "number"
+                  },
+                  "fat": {
+                    "type": "number"
+                  },
+                  "fiber": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "calories",
+                  "protein",
+                  "carbs",
+                  "fat",
+                  "fiber"
+                ],
+                "additionalProperties": false
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "group",
+              "diet",
+              "servingLabel",
+              "servingGrams",
+              "perServing",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
+          "eaten": {
+            "type": "object",
+            "properties": {
+              "calories": {
+                "type": "number"
+              },
+              "protein": {
+                "type": "number"
+              },
+              "carbs": {
+                "type": "number"
+              },
+              "fat": {
+                "type": "number"
+              },
+              "fiber": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "calories",
+              "protein",
+              "carbs",
+              "fat",
+              "fiber"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "meal",
+          "servings",
+          "food",
+          "eaten"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createHabit",
       "method": "POST",
       "path": "/api/public/habits",
@@ -227,6 +417,40 @@
       "file": "src/routes/api/public/account.ts",
       "public": false,
       "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteFoodLog",
+      "method": "DELETE",
+      "path": "/api/public/food-logs/$id",
+      "file": "src/routes/api/public/food-logs.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -546,6 +770,432 @@
       }
     },
     {
+      "name": "getFood",
+      "method": "GET",
+      "path": "/api/public/foods/$id",
+      "file": "src/routes/api/public/foods.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "protein",
+              "carbs",
+              "fats",
+              "fruit",
+              "vegetables"
+            ]
+          },
+          "diet": {
+            "type": "string",
+            "enum": [
+              "vegan",
+              "vegetarian",
+              "egg",
+              "non_vegetarian"
+            ]
+          },
+          "servingLabel": {
+            "type": "string"
+          },
+          "servingGrams": {
+            "type": "number"
+          },
+          "perServing": {
+            "type": "object",
+            "properties": {
+              "calories": {
+                "type": "number"
+              },
+              "protein": {
+                "type": "number"
+              },
+              "carbs": {
+                "type": "number"
+              },
+              "fat": {
+                "type": "number"
+              },
+              "fiber": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "calories",
+              "protein",
+              "carbs",
+              "fat",
+              "fiber"
+            ],
+            "additionalProperties": false
+          },
+          "slug": {
+            "type": "string"
+          },
+          "micros": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "amount",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "group",
+          "diet",
+          "servingLabel",
+          "servingGrams",
+          "perServing",
+          "slug",
+          "micros",
+          "source",
+          "sourceName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getNutritionDay",
+      "method": "GET",
+      "path": "/api/public/nutrition-day",
+      "file": "src/routes/api/public/nutrition-day.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "calories": {
+                    "type": "number"
+                  },
+                  "proteinG": {
+                    "type": "number"
+                  },
+                  "carbsG": {
+                    "type": "number"
+                  },
+                  "fatG": {
+                    "type": "number"
+                  },
+                  "fiberG": {
+                    "type": "number"
+                  },
+                  "waterMl": {
+                    "type": "number"
+                  },
+                  "restingCalories": {
+                    "type": "number"
+                  },
+                  "maintenanceCalories": {
+                    "type": "number"
+                  },
+                  "activityFactor": {
+                    "type": "number"
+                  },
+                  "adjustmentPercent": {
+                    "type": "number"
+                  },
+                  "proteinPerKg": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "calories",
+                  "proteinG",
+                  "carbsG",
+                  "fatG",
+                  "fiberG",
+                  "waterMl",
+                  "restingCalories",
+                  "maintenanceCalories",
+                  "activityFactor",
+                  "adjustmentPercent",
+                  "proteinPerKg"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "age",
+                "height",
+                "weight",
+                "activity",
+                "goal"
+              ]
+            }
+          },
+          "underAge": {
+            "type": "boolean"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "meal": {
+                  "type": "string",
+                  "enum": [
+                    "breakfast",
+                    "first_meal",
+                    "lunch",
+                    "snack",
+                    "pre_workout",
+                    "post_workout",
+                    "dinner",
+                    "shift_meal"
+                  ]
+                },
+                "servings": {
+                  "type": "number"
+                },
+                "food": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "protein",
+                        "carbs",
+                        "fats",
+                        "fruit",
+                        "vegetables"
+                      ]
+                    },
+                    "diet": {
+                      "type": "string",
+                      "enum": [
+                        "vegan",
+                        "vegetarian",
+                        "egg",
+                        "non_vegetarian"
+                      ]
+                    },
+                    "servingLabel": {
+                      "type": "string"
+                    },
+                    "servingGrams": {
+                      "type": "number"
+                    },
+                    "perServing": {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "number"
+                        },
+                        "protein": {
+                          "type": "number"
+                        },
+                        "carbs": {
+                          "type": "number"
+                        },
+                        "fat": {
+                          "type": "number"
+                        },
+                        "fiber": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "protein",
+                        "carbs",
+                        "fat",
+                        "fiber"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "slug": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "group",
+                    "diet",
+                    "servingLabel",
+                    "servingGrams",
+                    "perServing",
+                    "slug"
+                  ],
+                  "additionalProperties": false
+                },
+                "eaten": {
+                  "type": "object",
+                  "properties": {
+                    "calories": {
+                      "type": "number"
+                    },
+                    "protein": {
+                      "type": "number"
+                    },
+                    "carbs": {
+                      "type": "number"
+                    },
+                    "fat": {
+                      "type": "number"
+                    },
+                    "fiber": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "calories",
+                    "protein",
+                    "carbs",
+                    "fat",
+                    "fiber"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "meal",
+                "servings",
+                "food",
+                "eaten"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "calories": {
+                "type": "number"
+              },
+              "protein": {
+                "type": "number"
+              },
+              "carbs": {
+                "type": "number"
+              },
+              "fat": {
+                "type": "number"
+              },
+              "fiber": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "calories",
+              "protein",
+              "carbs",
+              "fat",
+              "fiber"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "date",
+          "targets",
+          "missing",
+          "underAge",
+          "entries",
+          "totals"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getProfile",
       "method": "GET",
       "path": "/api/public/profile",
@@ -610,6 +1260,123 @@
                 "type": "null"
               }
             ]
+          },
+          "lifestyle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "corporate",
+                  "night_shift",
+                  "day_shift",
+                  "rotational_shift",
+                  "work_from_home",
+                  "college_student",
+                  "engineering_student",
+                  "exam_student",
+                  "freelancer",
+                  "self_employed",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "age": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "heightCm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weightKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "targetWeightKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "activityLevel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sedentary",
+                  "light",
+                  "moderate",
+                  "active",
+                  "very_active"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fitnessGoal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lose",
+                  "maintain",
+                  "muscle",
+                  "gain",
+                  "general"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dietPreference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "vegetarian",
+                  "vegan",
+                  "non_vegetarian",
+                  "mixed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allergies": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -619,7 +1386,118 @@
           "sleepTime",
           "focusAreas",
           "peakTime",
-          "onboardedAt"
+          "onboardedAt",
+          "lifestyle",
+          "age",
+          "sex",
+          "heightCm",
+          "weightKg",
+          "targetWeightKg",
+          "activityLevel",
+          "fitnessGoal",
+          "dietPreference",
+          "allergies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listFoods",
+      "method": "GET",
+      "path": "/api/public/foods",
+      "file": "src/routes/api/public/foods.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "foods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string",
+                  "enum": [
+                    "protein",
+                    "carbs",
+                    "fats",
+                    "fruit",
+                    "vegetables"
+                  ]
+                },
+                "diet": {
+                  "type": "string",
+                  "enum": [
+                    "vegan",
+                    "vegetarian",
+                    "egg",
+                    "non_vegetarian"
+                  ]
+                },
+                "servingLabel": {
+                  "type": "string"
+                },
+                "servingGrams": {
+                  "type": "number"
+                },
+                "perServing": {
+                  "type": "object",
+                  "properties": {
+                    "calories": {
+                      "type": "number"
+                    },
+                    "protein": {
+                      "type": "number"
+                    },
+                    "carbs": {
+                      "type": "number"
+                    },
+                    "fat": {
+                      "type": "number"
+                    },
+                    "fiber": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "calories",
+                    "protein",
+                    "carbs",
+                    "fat",
+                    "fiber"
+                  ],
+                  "additionalProperties": false
+                },
+                "slug": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "group",
+                "diet",
+                "servingLabel",
+                "servingGrams",
+                "perServing",
+                "slug"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "foods"
         ],
         "additionalProperties": false
       }
@@ -848,6 +1726,188 @@
         },
         "required": [
           "log"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateFoodLog",
+      "method": "PATCH",
+      "path": "/api/public/food-logs/$id",
+      "file": "src/routes/api/public/food-logs.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "servings": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 50
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "first_meal",
+              "lunch",
+              "snack",
+              "pre_workout",
+              "post_workout",
+              "dinner",
+              "shift_meal"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "first_meal",
+              "lunch",
+              "snack",
+              "pre_workout",
+              "post_workout",
+              "dinner",
+              "shift_meal"
+            ]
+          },
+          "servings": {
+            "type": "number"
+          },
+          "food": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string",
+                "enum": [
+                  "protein",
+                  "carbs",
+                  "fats",
+                  "fruit",
+                  "vegetables"
+                ]
+              },
+              "diet": {
+                "type": "string",
+                "enum": [
+                  "vegan",
+                  "vegetarian",
+                  "egg",
+                  "non_vegetarian"
+                ]
+              },
+              "servingLabel": {
+                "type": "string"
+              },
+              "servingGrams": {
+                "type": "number"
+              },
+              "perServing": {
+                "type": "object",
+                "properties": {
+                  "calories": {
+                    "type": "number"
+                  },
+                  "protein": {
+                    "type": "number"
+                  },
+                  "carbs": {
+                    "type": "number"
+                  },
+                  "fat": {
+                    "type": "number"
+                  },
+                  "fiber": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "calories",
+                  "protein",
+                  "carbs",
+                  "fat",
+                  "fiber"
+                ],
+                "additionalProperties": false
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "group",
+              "diet",
+              "servingLabel",
+              "servingGrams",
+              "perServing",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
+          "eaten": {
+            "type": "object",
+            "properties": {
+              "calories": {
+                "type": "number"
+              },
+              "protein": {
+                "type": "number"
+              },
+              "carbs": {
+                "type": "number"
+              },
+              "fat": {
+                "type": "number"
+              },
+              "fiber": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "calories",
+              "protein",
+              "carbs",
+              "fat",
+              "fiber"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "meal",
+          "servings",
+          "food",
+          "eaten"
         ],
         "additionalProperties": false
       }
@@ -1144,6 +2204,152 @@
           "onboarded": {
             "type": "boolean",
             "const": true
+          },
+          "lifestyle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "corporate",
+                  "night_shift",
+                  "day_shift",
+                  "rotational_shift",
+                  "work_from_home",
+                  "college_student",
+                  "engineering_student",
+                  "exam_student",
+                  "freelancer",
+                  "self_employed",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 13,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "heightCm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 90,
+                "maximum": 250
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weightKg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 25,
+                "maximum": 350
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetWeightKg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 25,
+                "maximum": 350
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activityLevel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sedentary",
+                  "light",
+                  "moderate",
+                  "active",
+                  "very_active"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fitnessGoal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lose",
+                  "maintain",
+                  "muscle",
+                  "gain",
+                  "general"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dietPreference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "vegetarian",
+                  "vegan",
+                  "non_vegetarian",
+                  "mixed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allergies": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -1205,6 +2411,123 @@
                 "type": "null"
               }
             ]
+          },
+          "lifestyle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "corporate",
+                  "night_shift",
+                  "day_shift",
+                  "rotational_shift",
+                  "work_from_home",
+                  "college_student",
+                  "engineering_student",
+                  "exam_student",
+                  "freelancer",
+                  "self_employed",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "age": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "heightCm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weightKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "targetWeightKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "activityLevel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sedentary",
+                  "light",
+                  "moderate",
+                  "active",
+                  "very_active"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fitnessGoal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lose",
+                  "maintain",
+                  "muscle",
+                  "gain",
+                  "general"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dietPreference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "vegetarian",
+                  "vegan",
+                  "non_vegetarian",
+                  "mixed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allergies": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1214,7 +2537,17 @@
           "sleepTime",
           "focusAreas",
           "peakTime",
-          "onboardedAt"
+          "onboardedAt",
+          "lifestyle",
+          "age",
+          "sex",
+          "heightCm",
+          "weightKg",
+          "targetWeightKg",
+          "activityLevel",
+          "fitnessGoal",
+          "dietPreference",
+          "allergies"
         ],
         "additionalProperties": false
       }
@@ -1226,14 +2559,21 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/habit.ts": "sha256:d3a0391f98e92a99ca4950278995c8a8a0c15a696b0fd3b8c47c89846ff20330",
+    "src/lib/api-schemas/nutrition.ts": "sha256:00ee63b4c889a28775cf51ce46090131a4a5ea13fad40e0f4c1cac3ddbfb6f6a",
+    "src/lib/nutrition.ts": "sha256:8eba143cdc6d3839d1c6bebcc9e78a8d4b8b2dea9600831e030e394c0c0b1467",
     "src/lib/productivity.ts": "sha256:7dbf9f948292d21ff7584216f376fc523b734c591994d129d8608f5647a384f2",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
-    "src/routes/api/public/account.ts": "sha256:a32ff3e91ff458873db08678299937dbed025bf9962d66ec91e36b51146b447b",
+    "src/routes/api/public/account.ts": "sha256:e99c4f976a2d252eb5c6267beb1091ac30b7575ef1411c717a406b8ee7f78085",
     "src/routes/api/public/day.ts": "sha256:ae2db01bb907f3087f8b643f7bd707450bf6fcad67d8923b3acbe243b4f0aa81",
+    "src/routes/api/public/food-logs.$id.ts": "sha256:efa7135fc50342114fdf473aa0b94a08c108c0947ea02307e47db5f7009c9ddd",
+    "src/routes/api/public/food-logs.ts": "sha256:bede9707dce0435e75c7af804319fa3d1a886ec764aab02a56e72681489f6a82",
+    "src/routes/api/public/foods.$id.ts": "sha256:945b010dcf637169fe81520c45e2e02f94318b1e24f57dcd86a3b36a5141ff20",
+    "src/routes/api/public/foods.ts": "sha256:725010c4795459634afd7585cc1e9574aa854762bb8dbca621b682675ed86c3a",
     "src/routes/api/public/habit-logs.ts": "sha256:7fa85407e76a84bc71a5977c1f1bafb2636bc4b29446796ba404b3b4eb0bfc02",
     "src/routes/api/public/habits.$id.ts": "sha256:dd099e726d512aaaa43b0d23cd9fcfaf9765dd8d5ceb3a644cdfb56e94b04986",
     "src/routes/api/public/habits.ts": "sha256:ef33bf57d30ba0c548435e96902131c465bf7a818be0bf8981a6d44a942f8e78",
-    "src/routes/api/public/profile.ts": "sha256:88fa676eae8419808180f5847820619dd7478ba5a3a70e2754a6f9b7e1f42db9",
+    "src/routes/api/public/nutrition-day.ts": "sha256:1c7f298bba02fbf3dc488f4db3a285fc79948b2f5a61e840c85f0cdea1480a9b",
+    "src/routes/api/public/profile.ts": "sha256:08532872ddbb851a62839ea59f344c1a5d45e64362e3388c38d97bff8e8a486a",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

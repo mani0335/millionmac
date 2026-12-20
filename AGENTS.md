@@ -33,3 +33,5 @@ use the editor.
 - The product is the Expo phone app in `expo/`; the web app at the root only serves its API (`src/routes/api/public/`) on Lovable Cloud. Why: the user asked for an iPhone and Android app.
 - Productivity formulas live in `src/lib/productivity.ts` as pure functions with tests in `src/test/`, and are computed on the server from stored logs. Why: one transparent source for every score.
 - The phone sends its local calendar date with each day request. Why: "today" must follow the person's timezone.
+- Nutrition estimates live in `src/lib/nutrition.ts` beside the productivity formulas, with the same rule. Food values are stored per 100 g from their source and scaled on the server. Why: no figure is ever made up on the phone.
+- Pictures the phone shows for reference data ship inside the app (`expo/assets/`, mapped by a stable key the API returns). Why: the phone cannot load Lovable asset links, and public storage is blocked in this workspace.

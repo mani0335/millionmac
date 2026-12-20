@@ -4,6 +4,7 @@ import type { TabAction } from "@/components/tab-action-shared";
 export const tabs = [
   { name: "index", title: "Today", sf: { default: "sun.max", selected: "sun.max.fill" }, md: "light_mode", web: "light_mode" },
   { name: "habits", title: "Habits", sf: { default: "checklist", selected: "checklist" }, md: "checklist", web: "checklist" },
+  { name: "nutrition", title: "Nutrition", sf: { default: "fork.knife", selected: "fork.knife" }, md: "restaurant", web: "restaurant" },
   { name: "profile", title: "You", sf: { default: "person", selected: "person.fill" }, md: "person", web: "person" },
 ] as const;
 

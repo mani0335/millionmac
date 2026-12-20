@@ -195,6 +195,18 @@ export default function ProfileScreen() {
           </>
         )}
 
+        <View className="gap-item">
+          <Text accessibilityRole="header" className="text-[15px] font-semibold text-muted-foreground">
+            Lifestyle and body
+          </Text>
+          <Text className="text-[15px] text-muted-foreground">
+            Your lifestyle, height, weight, goal and diet. Nutrition targets are estimated from these.
+          </Text>
+          <Button variant="tinted" onPress={() => router.push("/body")}>
+            Edit lifestyle and body
+          </Button>
+        </View>
+
         <View className="gap-stack">
           <Button variant="tinted" onPress={() => void signOut()}>
             Sign out
