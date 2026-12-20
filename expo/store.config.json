@@ -1,0 +1,36 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "LIFEOS: Habit Tracker",
+        "subtitle": "Gym, Nutrition & Daily Goals",
+        "description": "Design your day. Build your future.\n\nLIFEOS brings your habits, workouts and meals into one calm place, so you can see what you do each day and keep doing more of what matters.\n\nStart by telling the app what you want more of and create your first habit. Log it, skip it or reset it, and check your progress across the week.\n\nGym\nBrowse exercises by group. Tap one to see which muscles it works, with the main muscles highlighted, and how to do it. Pick an easier or harder variation when you need one.\n\nNutrition\nSee what you eat today, meal by meal. Open a food to view its calories and the vitamins and minerals per serving, then add it to your day or remove it.\n\nDaily targets\nAdd your body details and get an estimated calorie target for each day, with a clear explanation of how it is worked out. Sex is optional and only makes the estimate more exact.\n\nMade around you\nSet your name, your timezone, the times you are at your best and what you want more of. Reminders can help you stay on track.\n\nYou stay in control. You can delete a habit with its history, or delete your account, whenever you choose.\n\nDownload LIFEOS and start designing your day.",
+        "keywords": [
+          "workout",
+          "calorie",
+          "routine",
+          "fitness",
+          "meal",
+          "diet",
+          "planner",
+          "wellness",
+          "exercise",
+          "vitamin",
+          "muscle",
+          "health"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "LIFEOS: Habit Tracker",
+        "shortDescription": "Track habits, plan workouts and log meals with daily calorie targets.",
+        "fullDescription": "Design your day. Build your future. LIFEOS is a habit tracker that also brings your workouts and meals together, so everything that shapes your day lives in one place.\n\nBuild habits that stick\nTell the app what you want more of, then create your first habit during setup. Each day you can log a habit, skip it or reset it, and a weekly view shows how your routine is shaping up. If a habit no longer fits, you can delete it along with its history.\n\nGym guide with muscle detail\nBrowse exercises by group and tap any of them to see which muscles it works and how to do it. The main muscles are highlighted in violet while supporting muscles are shown separately. Easier and harder variations help you adjust a workout to your level.\n\nNutrition, meal by meal\nSee what you eat today organized by meal. Search foods by word or group, then open one to check its calories and the vitamins and minerals in each serving. A meal guide walks you through choices, and you can remove a food from today whenever you like.\n\nDaily calorie targets\nEnter your body and lifestyle details to get an estimated target for each day. The calculation is explained step by step, so you know how the numbers are reached. Sex is optional and simply makes the estimate more exact.\n\nPersonal to you\nSet your name, timezone, the times of day when you are at your best and the goals you want to move toward. Notifications can remind you to stay consistent.\n\nPrivacy and control\nA privacy page explains how information is handled, and you can delete your account from your profile at any time.\n\nIf you want a simple way to plan your day, follow your routine, train with confidence and eat with more awareness, LIFEOS gives you the tools in a single, clean experience."
+      }
+    }
+  }
+}
