@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   estimateTargets,
   intakeOf,
+  isConfirmedAdult,
   missingDetails,
   restingEnergy,
   sumIntake,
@@ -48,13 +49,24 @@ describe("daily targets", () => {
       const t = estimateTargets({ ...man, activityLevel, fitnessGoal: "lose" });
       expect(t).not.toBeNull();
       if (!t) continue;
-      expect(t.calories).toBeGreaterThanOrEqual(Math.floor(t.maintenanceCalories * 0.85) - 5);
+      expect(t.calories).toBeGreaterThanOrEqual(t.maintenanceCalories * 0.85);
       expect(t.calories).toBeGreaterThan(t.restingCalories);
     }
   });
   it("adds calories for muscle building and weight gain", () => {
     expect(estimateTargets({ ...man, fitnessGoal: "muscle" })?.calories).toBe(3030);
     expect(estimateTargets({ ...man, fitnessGoal: "gain" })?.calories).toBe(3170);
+  });
+  it("rounds a fractional weight-loss floor upward, not below the safe floor", () => {
+    const t = estimateTargets({ ...man, weightKg: 72.4, activityLevel: "sedentary", fitnessGoal: "lose" });
+    expect(t?.calories).toBe(1740);
+    expect(t?.calories).toBeGreaterThanOrEqual(2044.8 * 0.85);
+  });
+  it("does not assume a birthday has happened when only the birth year is known", () => {
+    expect(isConfirmedAdult(2009, "2027-01-01")).toBe(false);
+    expect(isConfirmedAdult(2009, "2027-12-31")).toBe(false);
+    expect(isConfirmedAdult(2009, "2028-01-01")).toBe(true);
+    expect(isConfirmedAdult(null, "2028-01-01")).toBe(false);
   });
   it("gives no targets while details are missing or for people under 18", () => {
     expect(estimateTargets({ ...man, weightKg: null })).toBeNull();

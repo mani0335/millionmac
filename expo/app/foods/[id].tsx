@@ -17,6 +17,7 @@ import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { dietLabel, formatAmount, formatKcal, formatServings, localDate, mealForHour, mealLabel, MEALS, type MealValue } from "@/lib/lifeos";
 import { space } from "@/lib/theme";
+import { refreshNutrition } from "@/lib/nutrition-refresh";
 
 const isMeal = (v: string | undefined): v is MealValue => MEALS.some((m) => m.value === v);
 
@@ -66,7 +67,14 @@ export default function FoodScreen() {
         toast.show({
           message: `${food.name} added to ${mealLabel(meal)}`,
           symbol: "checkmark.circle.fill",
-          action: { label: "Undo", onPress: () => void deleteFoodLog({ id: entry.id }).catch(() => {}) },
+          action: {
+            label: "Undo",
+            onPress: () => {
+              void deleteFoodLog({ id: entry.id }).then(() => refreshNutrition()).catch(() => {
+                toast.show({ message: "Couldn't undo. Open the entry and try removing it again." });
+              });
+            },
+          },
         });
       }
       router.dismissTo("/nutrition");

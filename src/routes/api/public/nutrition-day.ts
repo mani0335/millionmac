@@ -5,7 +5,7 @@ import { apiGet, apiHandlers } from "@/lib/api-route";
 import { eatenOf, FOOD_COLUMNS, FoodLogEntry, Meal, toFood } from "@/lib/api-schemas/nutrition";
 import {
   estimateTargets,
-  MIN_AGE,
+  isConfirmedAdult,
   missingDetails,
   sumIntake,
   type ActivityLevel,
@@ -57,6 +57,7 @@ export const Route = createFileRoute("/api/public/nutrition-day")({
             .maybeSingle();
           if (profile.error) throw profile.error;
           const p = profile.data;
+          const underAge = p?.birth_year != null && !isConfirmedAdult(p.birth_year, input.date);
           const body = {
             age: p?.birth_year ? Number(input.date.slice(0, 4)) - p.birth_year : null,
             sex: (p?.sex ?? null) as Sex | null,
@@ -87,9 +88,9 @@ export const Route = createFileRoute("/api/public/nutrition-day")({
           });
           return {
             date: input.date,
-            targets: estimateTargets(body),
+            targets: underAge ? null : estimateTargets(body),
             missing: missingDetails(body),
-            underAge: body.age !== null && body.age < MIN_AGE,
+            underAge,
             entries,
             totals: sumIntake(entries.map((e) => e.eaten)),
           };

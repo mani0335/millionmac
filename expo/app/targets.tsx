@@ -50,7 +50,7 @@ export default function TargetsScreen() {
         <View className="gap-item">
           <Text className="text-[17px] text-foreground">
             {day.underAge
-              ? "Daily targets are estimated for adults aged 18 and over, so none are shown."
+              ? "Targets are for adults aged 18 and over. With only a birth year, we wait until you are definitely 18."
               : "Add your age, height, weight, activity level and goal to see your estimated targets."}
           </Text>
           {!day.underAge ? <Button onPress={() => router.push("/body")}>Add your details</Button> : null}

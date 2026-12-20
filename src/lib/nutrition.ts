@@ -37,6 +37,12 @@ export const FIBER_PER_1000_KCAL = 14;
 export const WATER_ML_PER_KG = 35;
 export const MIN_AGE = 18;
 
+/** A birth year alone cannot establish whether this year's birthday has happened. */
+export function isConfirmedAdult(birthYear: number | null, date: string): boolean {
+  if (birthYear === null) return false;
+  return Number(date.slice(0, 4)) - birthYear - 1 >= MIN_AGE;
+}
+
 export interface BodyDetails {
   age: number | null;
   sex: Sex | null;
@@ -105,7 +111,10 @@ export function estimateTargets(b: BodyDetails): Targets | null {
   const activityFactor = ACTIVITY_FACTORS[b.activityLevel];
   const maintenance = resting * activityFactor;
   const adjustment = GOAL_ADJUSTMENT[b.fitnessGoal];
-  const calories = Math.round((maintenance * (1 + adjustment)) / 10) * 10;
+  // Respect both the precise maintenance value and the rounded value shown in the app.
+  const base = adjustment < 0 ? Math.max(maintenance, Math.round(maintenance)) : maintenance;
+  const adjusted = (base * (1 + adjustment)) / 10;
+  const calories = (adjustment < 0 ? Math.ceil(adjusted) : Math.round(adjusted)) * 10;
   const proteinPerKg = PROTEIN_PER_KG[b.fitnessGoal];
   const proteinG = Math.round(proteinPerKg * b.weightKg);
   const fatG = Math.round((calories * FAT_SHARE) / 9);

@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,6 +14,7 @@ import { foodPhoto } from "@/lib/food-photos";
 import { readable } from "@/lib/layout";
 import { formatAmount, formatKcal, formatServings, localDate, mealLabel, MEALS, useLifeColors } from "@/lib/lifeos";
 import { space } from "@/lib/theme";
+import { subscribeNutritionRefresh } from "@/lib/nutrition-refresh";
 
 type Entry = GetNutritionDayOutput["entries"][number];
 
@@ -31,12 +32,17 @@ export default function NutritionScreen() {
   const life = useLifeColors();
   const [day, setDay] = useState<GetNutritionDayOutput | null>(null);
   const [failed, setFailed] = useState(false);
+  const loadVersion = useRef(0);
 
   const load = useCallback(async () => {
+    const version = ++loadVersion.current;
     try {
-      setDay(await getNutritionDay({ date: localDate() }));
+      const next = await getNutritionDay({ date: localDate() });
+      if (version !== loadVersion.current) return;
+      setDay(next);
       setFailed(false);
     } catch {
+      if (version !== loadVersion.current) return;
       setFailed(true);
     }
   }, []);
@@ -44,6 +50,11 @@ export default function NutritionScreen() {
   useFocusEffect(
     useCallback(() => {
       void load();
+      const unsubscribe = subscribeNutritionRefresh(() => void load());
+      return () => {
+        unsubscribe();
+        loadVersion.current++;
+      };
     }, [load]),
   );
 
@@ -115,7 +126,7 @@ export default function NutritionScreen() {
           </Text>
           <Text className="text-[17px] text-foreground">
             {day.underAge
-              ? "Daily targets are estimated for adults aged 18 and over, so none are shown."
+              ? "Targets are for adults aged 18 and over. With only a birth year, we wait until you are definitely 18."
               : `Add your ${day.missing.map((m) => MISSING_LABELS[m] ?? "details").join(", ")} to see your estimated daily targets.`}
           </Text>
           {!day.underAge ? (
