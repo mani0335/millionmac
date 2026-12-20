@@ -120,8 +120,11 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          focus_areas: string[]
           full_name: string | null
           id: string
+          onboarded_at: string | null
+          peak_time: string | null
           sleep_time: string | null
           timezone: string
           updated_at: string
@@ -130,8 +133,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          focus_areas?: string[]
           full_name?: string | null
           id: string
+          onboarded_at?: string | null
+          peak_time?: string | null
           sleep_time?: string | null
           timezone?: string
           updated_at?: string
@@ -139,8 +145,11 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          focus_areas?: string[]
           full_name?: string | null
           id?: string
+          onboarded_at?: string | null
+          peak_time?: string | null
           sleep_time?: string | null
           timezone?: string
           updated_at?: string

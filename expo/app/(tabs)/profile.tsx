@@ -4,7 +4,8 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "rea
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { DateField } from "@/components/native";
+import { ChoiceChip } from "@/components/ChoiceChip";
+import { DateField, SegmentedControl } from "@/components/native";
 import { LoadFailed, RowsSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -13,8 +14,11 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { deleteAccount, getProfile, updateProfile, type GetProfileOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
+import { FOCUS_AREAS, TIMES_OF_DAY } from "@/lib/lifeos";
 import { signOut, useSession } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
+
+type TimeOfDay = (typeof TIMES_OF_DAY)[number]["value"];
 
 const two = (n: number) => String(n).padStart(2, "0");
 const toDate = (time: string | null, fallback: string) => {
@@ -151,6 +155,42 @@ export default function ProfileScreen() {
                   <Text className="text-muted-foreground">{profile.timezone.replace(/_/g, " ")}</Text>
                 </View>
               </Card>
+            </View>
+
+            <View className="gap-item">
+              <Text accessibilityRole="header" className="text-[15px] font-semibold text-muted-foreground">
+                When you're at your best
+              </Text>
+              <SegmentedControl<TimeOfDay>
+                value={profile.peakTime && profile.peakTime !== "__unknown__" ? profile.peakTime : "morning"}
+                onChange={(peakTime) => void save({ peakTime }, "Saved")}
+                options={TIMES_OF_DAY.map((t) => ({ label: t.label, value: t.value }))}
+              />
+            </View>
+
+            <View className="gap-item">
+              <Text accessibilityRole="header" className="text-[15px] font-semibold text-muted-foreground">
+                What you want more of
+              </Text>
+              <View className="flex-row flex-wrap gap-stack">
+                {FOCUS_AREAS.map((f) => {
+                  const on = profile.focusAreas.includes(f.value);
+                  return (
+                    <ChoiceChip
+                      key={f.value}
+                      role="checkbox"
+                      label={f.label}
+                      selected={on}
+                      onPress={() =>
+                        void save(
+                          { focusAreas: on ? profile.focusAreas.filter((x) => x !== f.value) : [...profile.focusAreas, f.value] },
+                          "Saved",
+                        )
+                      }
+                    />
+                  );
+                })}
+              </View>
             </View>
           </>
         )}

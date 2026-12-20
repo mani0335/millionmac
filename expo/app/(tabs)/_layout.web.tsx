@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { View } from "react-native";
 
 import { FloatingTabBar } from "@/components/floating-tab-bar";
+import { useOnboarding } from "@/lib/onboarding";
 import { useSession } from "@/lib/supabase-auth";
 import { tabAction, tabs } from "@/lib/tabs";
 import { useThemeColors } from "@/lib/theme";
@@ -11,8 +12,11 @@ import { useThemeColors } from "@/lib/theme";
 export default function TabsLayout() {
   const colors = useThemeColors();
   const { session, loading } = useSession();
+  const onboarding = useOnboarding(session?.user.id);
   if (loading) return <View className="flex-1 bg-background" />;
   if (!session) return <Redirect href="/sign-in" />;
+  if (onboarding === "loading") return <View className="flex-1 bg-background" />;
+  if (onboarding === "needed") return <Redirect href="/onboarding" />;
   return (
     <Tabs
       screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary }}

@@ -142,9 +142,12 @@ export interface GetProfileOutput {
   timezone: string;
   wakeTime: string | null;
   sleepTime: string | null;
+  focusAreas: string[];
+  peakTime: ("morning" | "afternoon" | "evening" | "night" | "__unknown__") | null;
+  onboardedAt: string | null;
 }
 export function getProfile(): Promise<GetProfileOutput> {
-  return api.get<GetProfileOutput>(`/api/public/profile`);
+  return api.get<GetProfileOutput>(`/api/public/profile`).then((data) => _knownEnums(data, {"props":{"peakTime":{"anyOf":{"string":{"enum":["morning","afternoon","evening","night"]}}}}}) as GetProfileOutput);
 }
 
 export interface ListHabitsOutput {
@@ -228,13 +231,22 @@ export interface UpdateProfileInput {
   timezone?: string;
   wakeTime?: string | null;
   sleepTime?: string | null;
+  /**
+   * @maxItems 8
+   */
+  focusAreas?: string[];
+  peakTime?: ("morning" | "afternoon" | "evening" | "night") | null;
+  onboarded?: true;
 }
 export interface UpdateProfileOutput {
   fullName: string | null;
   timezone: string;
   wakeTime: string | null;
   sleepTime: string | null;
+  focusAreas: string[];
+  peakTime: ("morning" | "afternoon" | "evening" | "night" | "__unknown__") | null;
+  onboardedAt: string | null;
 }
 export function updateProfile(input: UpdateProfileInput = {}): Promise<UpdateProfileOutput> {
-  return api.patch<UpdateProfileOutput>(`/api/public/profile`, input);
+  return api.patch<UpdateProfileOutput>(`/api/public/profile`, input).then((data) => _knownEnums(data, {"props":{"peakTime":{"anyOf":{"string":{"enum":["morning","afternoon","evening","night"]}}}}}) as UpdateProfileOutput);
 }

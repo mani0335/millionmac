@@ -94,6 +94,7 @@ export default function RootLayout() {
                         ...platformStackOptions,
                       }}
                     >
+                      <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
                       <Stack.Screen name="habit" options={{ presentation: "modal", headerShown: true, title: "Habit" }} />
                       <Stack.Screen name="privacy" options={{ headerShown: true, title: "Privacy" }} />
                     </Stack>

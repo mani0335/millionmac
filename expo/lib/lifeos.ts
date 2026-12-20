@@ -89,3 +89,45 @@ export function dayMessage(s: { scheduled: number; completed: number; pending: n
   if (s.completed * 2 >= s.scheduled) return `Past halfway. ${left} to go.`;
   return `${s.completed} done, ${left} to go.`;
 }
+
+/** What a person can say they want more of. `category` is the habit category it maps to. */
+export const FOCUS_AREAS = [
+  { value: "Health", label: "Health", category: "Health" },
+  { value: "Learning", label: "Learning", category: "Learning" },
+  { value: "Mind", label: "Calm mind", category: "Mind" },
+  { value: "Work", label: "Deep work", category: "Work" },
+  { value: "Sleep", label: "Better sleep", category: "Health" },
+  { value: "People", label: "Time with people", category: "General" },
+] as const;
+
+export interface HabitIdea {
+  focus: (typeof FOCUS_AREAS)[number]["value"];
+  name: string;
+  color: HabitColor;
+  trackingType: "check" | "number" | "duration";
+  target: number;
+  unit: string | null;
+}
+
+/** Starting points for a first habit, two per focus area. The person can change every part. */
+export const HABIT_IDEAS: HabitIdea[] = [
+  { focus: "Health", name: "Walk", color: "green", trackingType: "duration", target: 30, unit: "min" },
+  { focus: "Health", name: "Drink water", color: "cyan", trackingType: "number", target: 8, unit: "glasses" },
+  { focus: "Learning", name: "Read", color: "blue", trackingType: "number", target: 20, unit: "pages" },
+  { focus: "Learning", name: "Practise a language", color: "violet", trackingType: "duration", target: 15, unit: "min" },
+  { focus: "Mind", name: "Meditate", color: "violet", trackingType: "duration", target: 10, unit: "min" },
+  { focus: "Mind", name: "Write in a journal", color: "pink", trackingType: "check", target: 1, unit: null },
+  { focus: "Work", name: "Deep work", color: "blue", trackingType: "duration", target: 60, unit: "min" },
+  { focus: "Work", name: "Plan tomorrow", color: "orange", trackingType: "check", target: 1, unit: null },
+  { focus: "Sleep", name: "No screens before bed", color: "violet", trackingType: "check", target: 1, unit: null },
+  { focus: "Sleep", name: "In bed on time", color: "cyan", trackingType: "check", target: 1, unit: null },
+  { focus: "People", name: "Call someone", color: "pink", trackingType: "check", target: 1, unit: null },
+  { focus: "People", name: "Dinner without phones", color: "orange", trackingType: "check", target: 1, unit: null },
+];
+
+/** Ideas for the chosen focus areas, in the order chosen; with none chosen, one idea from each area. */
+export function ideasFor(focusAreas: readonly string[]): HabitIdea[] {
+  const picked = focusAreas.flatMap((f) => HABIT_IDEAS.filter((i) => i.focus === f));
+  if (picked.length) return picked.slice(0, 6);
+  return FOCUS_AREAS.map((f) => HABIT_IDEAS.find((i) => i.focus === f.value)).filter((i): i is HabitIdea => !!i);
+}
