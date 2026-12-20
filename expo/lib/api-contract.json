@@ -206,6 +206,90 @@
       }
     },
     {
+      "name": "addFoodLogs",
+      "method": "POST",
+      "path": "/api/public/food-log-batch",
+      "file": "src/routes/api/public/food-log-batch.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "first_meal",
+              "lunch",
+              "snack",
+              "pre_workout",
+              "post_workout",
+              "dinner",
+              "shift_meal"
+            ]
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "foodId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "servings": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 50
+                }
+              },
+              "required": [
+                "id",
+                "foodId",
+                "servings"
+              ]
+            }
+          }
+        },
+        "required": [
+          "date",
+          "meal",
+          "items"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createHabit",
       "method": "POST",
       "path": "/api/public/habits",
@@ -462,6 +546,45 @@
         },
         "required": [
           "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteFoodLogs",
+      "method": "DELETE",
+      "path": "/api/public/food-log-batch",
+      "file": "src/routes/api/public/food-log-batch.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "ids"
         ]
       },
       "output": {
@@ -3081,6 +3204,7 @@
     "src/lib/api-schemas/exercise.ts": "sha256:d7334ab40cb1fdaa32f816d03849f117ef3d442450567b90389c80c050b314a7",
     "src/lib/api-schemas/habit.ts": "sha256:d3a0391f98e92a99ca4950278995c8a8a0c15a696b0fd3b8c47c89846ff20330",
     "src/lib/api-schemas/nutrition.ts": "sha256:d0fb480f39a786b86fb59de6de6f3e8f0449710585170c0e3823f1a3134a2d4a",
+    "src/lib/food-log-batch.server.ts": "sha256:08ef31cd0243ad04b081e373a63454c68544f29305cdad0c6b52736bb4bbc9f0",
     "src/lib/meal-plan.ts": "sha256:22242fa4c69fd23132056cb732f544a69b01768b6feafda2a9778aa3276ebc6f",
     "src/lib/nutrition.ts": "sha256:7b12b81032e4760f0fbbeffed9fb2da0916ecc952f15cd6886a2a08a03023922",
     "src/lib/productivity.ts": "sha256:7dbf9f948292d21ff7584216f376fc523b734c591994d129d8608f5647a384f2",
@@ -3089,6 +3213,7 @@
     "src/routes/api/public/day.ts": "sha256:ae2db01bb907f3087f8b643f7bd707450bf6fcad67d8923b3acbe243b4f0aa81",
     "src/routes/api/public/exercises.$id.ts": "sha256:66682421997c4dc920ffb2f6f7b7ebd90edf219192aca38d38150ce5dd86f2f8",
     "src/routes/api/public/exercises.ts": "sha256:05b951979cd1e285a57e0d572fce263196e3d088f857a37075f83c427c830c95",
+    "src/routes/api/public/food-log-batch.ts": "sha256:ae687d09c65a5443d286b92ddb371c370efaf820965813fbd3cb0d454b6eef3f",
     "src/routes/api/public/food-logs.$id.ts": "sha256:c46752d18d6228d67273565af878a5b561a315cfc21975fb70308058db018bd7",
     "src/routes/api/public/food-logs.ts": "sha256:79c10a48aefe0b76fe73405723b0476bda2ccb0fa3c8673bb675f4d916ad9f49",
     "src/routes/api/public/foods.$id.ts": "sha256:fb2aaa7e508f9a8f99f939757bcffe1d95f0fb456b7e7baf7e79566ce23d9fa0",

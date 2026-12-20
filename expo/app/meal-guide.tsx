@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
+import { randomUUID } from "expo-crypto";
 import { router } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,11 +10,25 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { addFoodLog, deleteFoodLog, getMealGuide, UNKNOWN_ENUM_VALUE, type GetMealGuideOutput } from "@/lib/api.gen";
+import {
+  addFoodLogs,
+  deleteFoodLogs,
+  getMealGuide,
+  UNKNOWN_ENUM_VALUE,
+  type AddFoodLogsInput,
+  type GetMealGuideOutput,
+} from "@/lib/api.gen";
 import { foodPhoto } from "@/lib/food-photos";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { formatAmount, formatClock, formatKcal, formatServings, localDate, useLifeColors } from "@/lib/lifeos";
+import {
+  formatAmount,
+  formatClock,
+  formatKcal,
+  formatServings,
+  localDate,
+  useLifeColors,
+} from "@/lib/lifeos";
 import { refreshNutrition } from "@/lib/nutrition-refresh";
 import { hairline, space, useThemeColors } from "@/lib/theme";
 
@@ -39,6 +54,8 @@ export default function MealGuideScreen() {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [logged, setLogged] = useState<Record<string, boolean>>({});
+  const attempts = useRef<Record<string, AddFoodLogsInput>>({});
+  const saving = useRef(false);
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -65,20 +82,36 @@ export default function MealGuideScreen() {
     return best?.key ?? null;
   }, [guide]);
 
-  const sections = useMemo(() => (guide?.slots ?? []).map((slot) => ({ slot, data: slot.ideas })), [guide]);
+  const sections = useMemo(
+    () => (guide?.slots ?? []).map((slot) => ({ slot, data: slot.ideas })),
+    [guide],
+  );
 
   const logMeal = async (slot: Slot, idea: Idea) => {
     const id = `${slot.key}:${idea.key}`;
     const meal = slot.meal;
     // A meal this version of the app does not know cannot be filed; the foods still open from the list.
-    if (meal === UNKNOWN_ENUM_VALUE) return;
+    if (meal === UNKNOWN_ENUM_VALUE || saving.current) return;
+    saving.current = true;
     setBusy(id);
-    const created: string[] = [];
+    const date = localDate();
+    const attemptKey = JSON.stringify([
+      date,
+      id,
+      idea.items.map((item) => [item.food.id, item.servings]),
+    ]);
+    const input = attempts.current[attemptKey] ?? {
+      date,
+      meal,
+      items: idea.items.map((item) => ({
+        id: randomUUID(),
+        foodId: item.food.id,
+        servings: item.servings,
+      })),
+    };
+    attempts.current[attemptKey] = input;
     try {
-      for (const item of idea.items) {
-        const entry = await addFoodLog({ date: localDate(), meal, foodId: item.food.id, servings: item.servings });
-        created.push(entry.id);
-      }
+      const { ids } = await addFoodLogs(input);
       success();
       setLogged((l) => ({ ...l, [id]: true }));
       refreshNutrition();
@@ -88,21 +121,26 @@ export default function MealGuideScreen() {
         action: {
           label: "Undo",
           onPress: () => {
-            void Promise.all(created.map((entry) => deleteFoodLog({ id: entry })))
+            void deleteFoodLogs({ ids })
               .then(() => {
+                delete attempts.current[attemptKey];
                 setLogged((l) => ({ ...l, [id]: false }));
                 refreshNutrition();
               })
-              .catch(() => toast.show({ message: "Couldn't undo. Remove the foods from the Nutrition tab." }));
+              .catch(() =>
+                toast.show({ message: "Couldn't undo. Remove the foods from the Nutrition tab." }),
+              );
           },
         },
       });
     } catch {
-      // Nothing half-saved: take back the foods that did go through.
-      await Promise.all(created.map((entry) => deleteFoodLog({ id: entry }).catch(() => undefined)));
       refreshNutrition();
-      toast.show({ message: "Couldn't add this meal. Check your connection and try again." });
+      toast.show({
+        message:
+          "Couldn't confirm this meal was saved. Check your connection and retry here safely.",
+      });
     } finally {
+      saving.current = false;
       setBusy(null);
     }
   };
@@ -110,7 +148,11 @@ export default function MealGuideScreen() {
   const header = (
     <View className="pb-stack">
       {!guide ? (
-        failed ? <LoadFailed what="your meal plan" onRetry={() => void load()} /> : <RowsSkeleton rows={6} />
+        failed ? (
+          <LoadFailed what="your meal plan" onRetry={() => void load()} />
+        ) : (
+          <RowsSkeleton rows={6} />
+        )
       ) : (
         <View className="gap-stack">
           <Text accessibilityRole="header" className="text-[28px] font-bold text-foreground">
@@ -143,12 +185,18 @@ export default function MealGuideScreen() {
         keyExtractor={(idea, i) => `${idea.key}-${i}`}
         stickySectionHeadersEnabled={false}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ ...readable, padding: space.margin, paddingBottom: insets.bottom + space.group }}
+        contentContainerStyle={{
+          ...readable,
+          padding: space.margin,
+          paddingBottom: insets.bottom + space.group,
+        }}
         ListHeaderComponent={header}
         ListFooterComponent={
           guide ? (
             <Text className="mt-group text-[13px] text-muted-foreground">
-              These are everyday eating suggestions built from the foods in your library, with values from USDA FoodData Central. They are estimates, not medical advice, and they do not check allergies: skip anything you cannot eat.
+              These are everyday eating suggestions built from the foods in your library, with
+              values from USDA FoodData Central. They are estimates, not medical advice, and they do
+              not check allergies: skip anything you cannot eat.
             </Text>
           ) : undefined
         }
@@ -157,7 +205,13 @@ export default function MealGuideScreen() {
           return (
             <View className="mt-group gap-inline pb-item">
               <View className="flex-row items-center gap-stack">
-                <Text className="text-[22px] font-bold" style={{ color: next ? colors.primary : colors.foreground, fontVariant: ["tabular-nums"] }}>
+                <Text
+                  className="text-[22px] font-bold"
+                  style={{
+                    color: next ? colors.primary : colors.foreground,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
                   {formatClock(slot.time)}
                 </Text>
                 {next ? (
@@ -166,21 +220,30 @@ export default function MealGuideScreen() {
                   </View>
                 ) : null}
               </View>
-              <Text accessibilityRole="header" className="text-[17px] font-semibold text-foreground">
+              <Text
+                accessibilityRole="header"
+                className="text-[17px] font-semibold text-foreground"
+              >
                 {slot.label}
               </Text>
               <Text className="text-[15px] text-muted-foreground">
-                {slot.targetCalories !== null ? `About ${formatKcal(slot.targetCalories)} kcal. ${slot.tip}` : slot.tip}
+                {slot.targetCalories !== null
+                  ? `About ${formatKcal(slot.targetCalories)} kcal. ${slot.tip}`
+                  : slot.tip}
               </Text>
               <Pressable
                 accessibilityRole="link"
-                onPress={() => router.push({ pathname: "/foods", params: { kind: slot.kind, meal: slot.meal } })}
+                onPress={() =>
+                  router.push({ pathname: "/foods", params: { kind: slot.kind, meal: slot.meal } })
+                }
                 className="min-h-[44px] justify-center active:opacity-70"
               >
                 <Text className="text-[15px] text-primary">See all foods for this meal</Text>
               </Pressable>
               {slot.ideas.length === 0 ? (
-                <Text className="text-[15px] text-muted-foreground">No ready-made meal fits your diet here yet. Pick foods from the library instead.</Text>
+                <Text className="text-[15px] text-muted-foreground">
+                  No ready-made meal fits your diet here yet. Pick foods from the library instead.
+                </Text>
               ) : null}
             </View>
           );
@@ -199,16 +262,31 @@ export default function MealGuideScreen() {
                       <View
                         key={item.food.id}
                         className="overflow-hidden rounded-full bg-muted"
-                        style={{ width: 44, height: 44, marginLeft: i === 0 ? 0 : -14, borderWidth: 2, borderColor: colors.card }}
+                        style={{
+                          width: 44,
+                          height: 44,
+                          marginLeft: i === 0 ? 0 : -14,
+                          borderWidth: 2,
+                          borderColor: colors.card,
+                        }}
                       >
-                        {photo ? <Image source={photo} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : null}
+                        {photo ? (
+                          <Image
+                            source={photo}
+                            style={{ width: "100%", height: "100%" }}
+                            contentFit="cover"
+                          />
+                        ) : null}
                       </View>
                     );
                   })}
                 </View>
                 <View className="flex-1">
                   <Text className="text-[17px] font-semibold text-foreground">{idea.name}</Text>
-                  <Text className="text-[13px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                  <Text
+                    className="text-[13px] text-muted-foreground"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
                     {`${formatKcal(idea.calories)} kcal, ${formatAmount(Math.round(idea.protein))} g protein`}
                   </Text>
                 </View>
@@ -220,17 +298,34 @@ export default function MealGuideScreen() {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`${formatServings(item.servings)} times ${item.food.name}, ${item.food.servingLabel}. Open food`}
-                      onPress={() => router.push({ pathname: "/foods/[id]", params: { id: item.food.id, meal: slot.meal, servings: String(item.servings) } })}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/foods/[id]",
+                          params: {
+                            id: item.food.id,
+                            meal: slot.meal,
+                            servings: String(item.servings),
+                          },
+                        })
+                      }
                       className="min-h-[44px] flex-row items-center gap-item active:opacity-70"
                     >
-                      <Text className="w-[40px] text-[15px] font-semibold" style={{ color: life.hue("cyan"), fontVariant: ["tabular-nums"] }}>
+                      <Text
+                        className="w-[40px] text-[15px] font-semibold"
+                        style={{ color: life.hue("cyan"), fontVariant: ["tabular-nums"] }}
+                      >
                         {`${formatServings(item.servings)}×`}
                       </Text>
                       <View className="flex-1">
                         <Text className="text-[15px] text-foreground">{item.food.name}</Text>
-                        <Text className="text-[13px] text-muted-foreground">{item.food.servingLabel}</Text>
+                        <Text className="text-[13px] text-muted-foreground">
+                          {item.food.servingLabel}
+                        </Text>
                       </View>
-                      <Text className="text-[15px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                      <Text
+                        className="text-[15px] text-muted-foreground"
+                        style={{ fontVariant: ["tabular-nums"] }}
+                      >
                         {`${formatKcal(item.calories)} kcal`}
                       </Text>
                     </Pressable>

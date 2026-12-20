@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicDayRouteImport } from './routes/api/public/day'
 import { Route as ApiPublicExercisesRouteImport } from './routes/api/public/exercises'
+import { Route as ApiPublicFoodLogBatchRouteImport } from './routes/api/public/food-log-batch'
 import { Route as ApiPublicFoodLogsRouteImport } from './routes/api/public/food-logs'
 import { Route as ApiPublicFoodsRouteImport } from './routes/api/public/foods'
 import { Route as ApiPublicHabitLogsRouteImport } from './routes/api/public/habit-logs'
@@ -44,6 +45,11 @@ const ApiPublicDayRoute = ApiPublicDayRouteImport.update({
 const ApiPublicExercisesRoute = ApiPublicExercisesRouteImport.update({
   id: '/api/public/exercises',
   path: '/api/public/exercises',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFoodLogBatchRoute = ApiPublicFoodLogBatchRouteImport.update({
+  id: '/api/public/food-log-batch',
+  path: '/api/public/food-log-batch',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFoodLogsRoute = ApiPublicFoodLogsRouteImport.update({
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/day': typeof ApiPublicDayRoute
   '/api/public/exercises': typeof ApiPublicExercisesRouteWithChildren
+  '/api/public/food-log-batch': typeof ApiPublicFoodLogBatchRoute
   '/api/public/food-logs': typeof ApiPublicFoodLogsRouteWithChildren
   '/api/public/foods': typeof ApiPublicFoodsRouteWithChildren
   '/api/public/habit-logs': typeof ApiPublicHabitLogsRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/day': typeof ApiPublicDayRoute
   '/api/public/exercises': typeof ApiPublicExercisesRouteWithChildren
+  '/api/public/food-log-batch': typeof ApiPublicFoodLogBatchRoute
   '/api/public/food-logs': typeof ApiPublicFoodLogsRouteWithChildren
   '/api/public/foods': typeof ApiPublicFoodsRouteWithChildren
   '/api/public/habit-logs': typeof ApiPublicHabitLogsRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/day': typeof ApiPublicDayRoute
   '/api/public/exercises': typeof ApiPublicExercisesRouteWithChildren
+  '/api/public/food-log-batch': typeof ApiPublicFoodLogBatchRoute
   '/api/public/food-logs': typeof ApiPublicFoodLogsRouteWithChildren
   '/api/public/foods': typeof ApiPublicFoodsRouteWithChildren
   '/api/public/habit-logs': typeof ApiPublicHabitLogsRoute
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/day'
     | '/api/public/exercises'
+    | '/api/public/food-log-batch'
     | '/api/public/food-logs'
     | '/api/public/foods'
     | '/api/public/habit-logs'
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/day'
     | '/api/public/exercises'
+    | '/api/public/food-log-batch'
     | '/api/public/food-logs'
     | '/api/public/foods'
     | '/api/public/habit-logs'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/day'
     | '/api/public/exercises'
+    | '/api/public/food-log-batch'
     | '/api/public/food-logs'
     | '/api/public/foods'
     | '/api/public/habit-logs'
@@ -224,6 +236,7 @@ export interface RootRouteChildren {
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicDayRoute: typeof ApiPublicDayRoute
   ApiPublicExercisesRoute: typeof ApiPublicExercisesRouteWithChildren
+  ApiPublicFoodLogBatchRoute: typeof ApiPublicFoodLogBatchRoute
   ApiPublicFoodLogsRoute: typeof ApiPublicFoodLogsRouteWithChildren
   ApiPublicFoodsRoute: typeof ApiPublicFoodsRouteWithChildren
   ApiPublicHabitLogsRoute: typeof ApiPublicHabitLogsRoute
@@ -262,6 +275,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/exercises'
       fullPath: '/api/public/exercises'
       preLoaderRoute: typeof ApiPublicExercisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/food-log-batch': {
+      id: '/api/public/food-log-batch'
+      path: '/api/public/food-log-batch'
+      fullPath: '/api/public/food-log-batch'
+      preLoaderRoute: typeof ApiPublicFoodLogBatchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/food-logs': {
@@ -402,6 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicDayRoute: ApiPublicDayRoute,
   ApiPublicExercisesRoute: ApiPublicExercisesRouteWithChildren,
+  ApiPublicFoodLogBatchRoute: ApiPublicFoodLogBatchRoute,
   ApiPublicFoodLogsRoute: ApiPublicFoodLogsRouteWithChildren,
   ApiPublicFoodsRoute: ApiPublicFoodsRouteWithChildren,
   ApiPublicHabitLogsRoute: ApiPublicHabitLogsRoute,

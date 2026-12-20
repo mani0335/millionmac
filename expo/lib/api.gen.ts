@@ -83,6 +83,26 @@ export function addFoodLog(input: AddFoodLogInput): Promise<AddFoodLogOutput> {
   return api.post<AddFoodLogOutput>(`/api/public/food-logs`, input).then((data) => _knownEnums(data, {"props":{"meal":{"enum":["breakfast","first_meal","lunch","snack","pre_workout","post_workout","dinner","shift_meal"]},"food":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]},"suits":{"items":{"enum":["first","main","light","snack"]}}}}}}) as AddFoodLogOutput);
 }
 
+export interface AddFoodLogsInput {
+  date: string;
+  meal: "breakfast" | "first_meal" | "lunch" | "snack" | "pre_workout" | "post_workout" | "dinner" | "shift_meal";
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  items: {
+    id: string;
+    foodId: string;
+    servings: number;
+  }[];
+}
+export interface AddFoodLogsOutput {
+  ids: string[];
+}
+export function addFoodLogs(input: AddFoodLogsInput): Promise<AddFoodLogsOutput> {
+  return api.post<AddFoodLogsOutput>(`/api/public/food-log-batch`, input);
+}
+
 export interface CreateHabitInput {
   name: string;
   description: string | null;
@@ -134,6 +154,20 @@ export interface DeleteFoodLogOutput {
 export function deleteFoodLog(input: DeleteFoodLogInput): Promise<DeleteFoodLogOutput> {
   const { id, ...rest } = input;
   return api.delete<DeleteFoodLogOutput>(`/api/public/food-logs/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface DeleteFoodLogsInput {
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  ids: string[];
+}
+export interface DeleteFoodLogsOutput {
+  ok: boolean;
+}
+export function deleteFoodLogs(input: DeleteFoodLogsInput): Promise<DeleteFoodLogsOutput> {
+  return api.delete<DeleteFoodLogsOutput>(`/api/public/food-log-batch` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface DeleteHabitInput {
