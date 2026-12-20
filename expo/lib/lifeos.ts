@@ -194,3 +194,43 @@ export function formatKcal(n: number): string {
 export function formatServings(n: number): string {
   return Number.isInteger(n) ? String(n) : String(n).replace(/\.5$/, "½").replace(/^0½$/, "½");
 }
+
+/** The kinds of meal a food is suggested for, in the order a day runs. */
+export const MEAL_KINDS = [
+  { value: "first", label: "First meal" },
+  { value: "main", label: "Main meals" },
+  { value: "light", label: "Light meals" },
+  { value: "snack", label: "Snacks" },
+] as const;
+
+/** A stored 24-hour time ("16:45") in the phone's own clock style. */
+export function formatClock(time: string): string {
+  const [h, m] = time.split(":").map(Number);
+  const d = new Date();
+  d.setHours(h ?? 0, m ?? 0, 0, 0);
+  return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+export const EXERCISE_CATEGORIES = [
+  { value: "upper", label: "Upper body" },
+  { value: "lower", label: "Lower body" },
+  { value: "core", label: "Core" },
+  { value: "full", label: "Full body" },
+] as const;
+
+export function exerciseCategoryLabel(category: string): string {
+  return EXERCISE_CATEGORIES.find((c) => c.value === category)?.label ?? "Other";
+}
+
+export function difficultyLabel(difficulty: string): string {
+  switch (difficulty) {
+    case "beginner":
+      return "Beginner";
+    case "intermediate":
+      return "Intermediate";
+    case "advanced":
+      return "Advanced";
+    default:
+      return "Other";
+  }
+}

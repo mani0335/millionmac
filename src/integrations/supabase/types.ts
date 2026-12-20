@@ -14,6 +14,64 @@ export type Database = {
   }
   public: {
     Tables: {
+      exercises: {
+        Row: {
+          category: string
+          created_at: string
+          cues: string[]
+          difficulty: string
+          easier: string
+          equipment: string
+          harder: string
+          id: string
+          mistakes: string[]
+          name: string
+          primary_muscles: string[]
+          secondary_muscles: string[]
+          slug: string
+          sort_order: number
+          steps: string[]
+          summary: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          cues?: string[]
+          difficulty: string
+          easier: string
+          equipment: string
+          harder: string
+          id?: string
+          mistakes?: string[]
+          name: string
+          primary_muscles?: string[]
+          secondary_muscles?: string[]
+          slug: string
+          sort_order?: number
+          steps?: string[]
+          summary: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          cues?: string[]
+          difficulty?: string
+          easier?: string
+          equipment?: string
+          harder?: string
+          id?: string
+          mistakes?: string[]
+          name?: string
+          primary_muscles?: string[]
+          secondary_muscles?: string[]
+          slug?: string
+          sort_order?: number
+          steps?: string[]
+          summary?: string
+        }
+        Relationships: []
+      }
       food_logs: {
         Row: {
           created_at: string

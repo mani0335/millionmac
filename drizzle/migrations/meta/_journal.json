@@ -22,6 +22,13 @@
       "when": 1797765015482,
       "tag": "0002_lifestyle_nutrition",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797766388099,
+      "tag": "0003_exercise_library",
+      "breakpoints": true
     }
   ]
 }

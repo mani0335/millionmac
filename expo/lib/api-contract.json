@@ -139,6 +139,18 @@
               },
               "slug": {
                 "type": "string"
+              },
+              "suits": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "first",
+                    "main",
+                    "light",
+                    "snack"
+                  ]
+                }
               }
             },
             "required": [
@@ -149,7 +161,8 @@
               "servingLabel",
               "servingGrams",
               "perServing",
-              "slug"
+              "slug",
+              "suits"
             ],
             "additionalProperties": false
           },
@@ -770,6 +783,120 @@
       }
     },
     {
+      "name": "getExercise",
+      "method": "GET",
+      "path": "/api/public/exercises/$id",
+      "file": "src/routes/api/public/exercises.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "upper",
+              "lower",
+              "core",
+              "full"
+            ]
+          },
+          "equipment": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "primaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "summary": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mistakes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "easier": {
+            "type": "string"
+          },
+          "harder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "category",
+          "equipment",
+          "difficulty",
+          "primaryMuscles",
+          "secondaryMuscles",
+          "summary",
+          "steps",
+          "cues",
+          "mistakes",
+          "easier",
+          "harder"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getFood",
       "method": "GET",
       "path": "/api/public/foods/$id",
@@ -857,6 +984,18 @@
           "slug": {
             "type": "string"
           },
+          "suits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "first",
+                "main",
+                "light",
+                "snack"
+              ]
+            }
+          },
           "micros": {
             "type": "array",
             "items": {
@@ -899,9 +1038,278 @@
           "servingGrams",
           "perServing",
           "slug",
+          "suits",
           "micros",
           "source",
           "sourceName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMealGuide",
+      "method": "GET",
+      "path": "/api/public/meal-guide",
+      "file": "src/routes/api/public/meal-guide.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "enum": [
+              "night",
+              "rotating",
+              "work",
+              "study",
+              "home"
+            ]
+          },
+          "lifestyle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "wakeTime": {
+            "type": "string"
+          },
+          "sleepTime": {
+            "type": "string"
+          },
+          "timesAssumed": {
+            "type": "boolean"
+          },
+          "dailyCalories": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "meal": {
+                  "type": "string",
+                  "enum": [
+                    "breakfast",
+                    "first_meal",
+                    "lunch",
+                    "snack",
+                    "pre_workout",
+                    "post_workout",
+                    "dinner",
+                    "shift_meal"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "first",
+                    "main",
+                    "light",
+                    "snack"
+                  ]
+                },
+                "time": {
+                  "type": "string"
+                },
+                "targetCalories": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "tip": {
+                  "type": "string"
+                },
+                "ideas": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "calories": {
+                        "type": "number"
+                      },
+                      "protein": {
+                        "type": "number"
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "food": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "group": {
+                                  "type": "string",
+                                  "enum": [
+                                    "protein",
+                                    "carbs",
+                                    "fats",
+                                    "fruit",
+                                    "vegetables"
+                                  ]
+                                },
+                                "diet": {
+                                  "type": "string",
+                                  "enum": [
+                                    "vegan",
+                                    "vegetarian",
+                                    "egg",
+                                    "non_vegetarian"
+                                  ]
+                                },
+                                "servingLabel": {
+                                  "type": "string"
+                                },
+                                "servingGrams": {
+                                  "type": "number"
+                                },
+                                "perServing": {
+                                  "type": "object",
+                                  "properties": {
+                                    "calories": {
+                                      "type": "number"
+                                    },
+                                    "protein": {
+                                      "type": "number"
+                                    },
+                                    "carbs": {
+                                      "type": "number"
+                                    },
+                                    "fat": {
+                                      "type": "number"
+                                    },
+                                    "fiber": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "calories",
+                                    "protein",
+                                    "carbs",
+                                    "fat",
+                                    "fiber"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "slug": {
+                                  "type": "string"
+                                },
+                                "suits": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "first",
+                                      "main",
+                                      "light",
+                                      "snack"
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "group",
+                                "diet",
+                                "servingLabel",
+                                "servingGrams",
+                                "perServing",
+                                "slug",
+                                "suits"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "servings": {
+                              "type": "number"
+                            },
+                            "calories": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "food",
+                            "servings",
+                            "calories"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "name",
+                      "calories",
+                      "protein",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "meal",
+                "kind",
+                "time",
+                "targetCalories",
+                "tip",
+                "ideas"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "pattern",
+          "lifestyle",
+          "wakeTime",
+          "sleepTime",
+          "timesAssumed",
+          "dailyCalories",
+          "slots"
         ],
         "additionalProperties": false
       }
@@ -1102,6 +1510,18 @@
                     },
                     "slug": {
                       "type": "string"
+                    },
+                    "suits": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "first",
+                          "main",
+                          "light",
+                          "snack"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -1112,7 +1532,8 @@
                     "servingLabel",
                     "servingGrams",
                     "perServing",
-                    "slug"
+                    "slug",
+                    "suits"
                   ],
                   "additionalProperties": false
                 },
@@ -1402,6 +1823,79 @@
       }
     },
     {
+      "name": "listExercises",
+      "method": "GET",
+      "path": "/api/public/exercises",
+      "file": "src/routes/api/public/exercises.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "upper",
+                    "lower",
+                    "core",
+                    "full"
+                  ]
+                },
+                "equipment": {
+                  "type": "string"
+                },
+                "difficulty": {
+                  "type": "string",
+                  "enum": [
+                    "beginner",
+                    "intermediate",
+                    "advanced"
+                  ]
+                },
+                "primaryMuscles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "name",
+                "category",
+                "equipment",
+                "difficulty",
+                "primaryMuscles"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "exercises"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listFoods",
       "method": "GET",
       "path": "/api/public/foods",
@@ -1480,6 +1974,18 @@
                 },
                 "slug": {
                   "type": "string"
+                },
+                "suits": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "first",
+                      "main",
+                      "light",
+                      "snack"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -1490,7 +1996,8 @@
                 "servingLabel",
                 "servingGrams",
                 "perServing",
-                "slug"
+                "slug",
+                "suits"
               ],
               "additionalProperties": false
             }
@@ -1859,6 +2366,18 @@
               },
               "slug": {
                 "type": "string"
+              },
+              "suits": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "first",
+                    "main",
+                    "light",
+                    "snack"
+                  ]
+                }
               }
             },
             "required": [
@@ -1869,7 +2388,8 @@
               "servingLabel",
               "servingGrams",
               "perServing",
-              "slug"
+              "slug",
+              "suits"
             ],
             "additionalProperties": false
           },
@@ -2558,13 +3078,17 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/exercise.ts": "sha256:d7334ab40cb1fdaa32f816d03849f117ef3d442450567b90389c80c050b314a7",
     "src/lib/api-schemas/habit.ts": "sha256:d3a0391f98e92a99ca4950278995c8a8a0c15a696b0fd3b8c47c89846ff20330",
-    "src/lib/api-schemas/nutrition.ts": "sha256:f3679d7fbbd717a44ba73da8ce2d36191974eb6686234929b5ea33fe3ccf4fb5",
+    "src/lib/api-schemas/nutrition.ts": "sha256:d0fb480f39a786b86fb59de6de6f3e8f0449710585170c0e3823f1a3134a2d4a",
+    "src/lib/meal-plan.ts": "sha256:22242fa4c69fd23132056cb732f544a69b01768b6feafda2a9778aa3276ebc6f",
     "src/lib/nutrition.ts": "sha256:7b12b81032e4760f0fbbeffed9fb2da0916ecc952f15cd6886a2a08a03023922",
     "src/lib/productivity.ts": "sha256:7dbf9f948292d21ff7584216f376fc523b734c591994d129d8608f5647a384f2",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:e99c4f976a2d252eb5c6267beb1091ac30b7575ef1411c717a406b8ee7f78085",
     "src/routes/api/public/day.ts": "sha256:ae2db01bb907f3087f8b643f7bd707450bf6fcad67d8923b3acbe243b4f0aa81",
+    "src/routes/api/public/exercises.$id.ts": "sha256:66682421997c4dc920ffb2f6f7b7ebd90edf219192aca38d38150ce5dd86f2f8",
+    "src/routes/api/public/exercises.ts": "sha256:05b951979cd1e285a57e0d572fce263196e3d088f857a37075f83c427c830c95",
     "src/routes/api/public/food-logs.$id.ts": "sha256:c46752d18d6228d67273565af878a5b561a315cfc21975fb70308058db018bd7",
     "src/routes/api/public/food-logs.ts": "sha256:79c10a48aefe0b76fe73405723b0476bda2ccb0fa3c8673bb675f4d916ad9f49",
     "src/routes/api/public/foods.$id.ts": "sha256:fb2aaa7e508f9a8f99f939757bcffe1d95f0fb456b7e7baf7e79566ce23d9fa0",
@@ -2572,6 +3096,7 @@
     "src/routes/api/public/habit-logs.ts": "sha256:7fa85407e76a84bc71a5977c1f1bafb2636bc4b29446796ba404b3b4eb0bfc02",
     "src/routes/api/public/habits.$id.ts": "sha256:dd099e726d512aaaa43b0d23cd9fcfaf9765dd8d5ceb3a644cdfb56e94b04986",
     "src/routes/api/public/habits.ts": "sha256:ef33bf57d30ba0c548435e96902131c465bf7a818be0bf8981a6d44a942f8e78",
+    "src/routes/api/public/meal-guide.ts": "sha256:996aed063e1898abdee781ef8452ac1d777fc9ea81f71c207a62d6edd3952b93",
     "src/routes/api/public/nutrition-day.ts": "sha256:4c3444e464db731614a43a91a96d700dde83415a55340071d36f21b6912642eb",
     "src/routes/api/public/profile.ts": "sha256:b5acd124a21128b1fd9a846634ac6a07630c313d8b6ebca1ab50c27c31e27c48",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"

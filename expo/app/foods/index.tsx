@@ -11,18 +11,19 @@ import { Text } from "@/components/ui/Text";
 import { getProfile, listFoods, type ListFoodsOutput } from "@/lib/api.gen";
 import { foodPhoto } from "@/lib/food-photos";
 import { readable } from "@/lib/layout";
-import { fitsDiet, FOOD_GROUPS, formatAmount, formatKcal } from "@/lib/lifeos";
+import { fitsDiet, FOOD_GROUPS, formatAmount, formatKcal, MEAL_KINDS } from "@/lib/lifeos";
 import { space } from "@/lib/theme";
 
 type Food = ListFoodsOutput["foods"][number];
 
 export default function FoodLibraryScreen() {
-  const { meal } = useLocalSearchParams<{ meal?: string }>();
+  const { meal, kind: givenKind } = useLocalSearchParams<{ meal?: string; kind?: string }>();
   const insets = useSafeAreaInsets();
   const [foods, setFoods] = useState<Food[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<string | null>(null);
+  const [kind, setKind] = useState<string | null>(() => (MEAL_KINDS.some((k) => k.value === givenKind) ? (givenKind ?? null) : null));
   const [diet, setDiet] = useState<string | null>(null);
   const [onlyMyDiet, setOnlyMyDiet] = useState(true);
 
@@ -48,9 +49,10 @@ export default function FoodLibraryScreen() {
       (f) =>
         (!q || f.name.toLowerCase().includes(q)) &&
         (!group || f.group === group) &&
+        (!kind || f.suits.some((k) => k === kind)) &&
         (!restrictive || !onlyMyDiet || fitsDiet(f.diet, diet)),
     );
-  }, [foods, query, group, diet, restrictive, onlyMyDiet]);
+  }, [foods, query, group, kind, diet, restrictive, onlyMyDiet]);
 
   const header = (
     <View className="gap-item pb-item">
@@ -65,7 +67,13 @@ export default function FoodLibraryScreen() {
         clearButtonMode="while-editing"
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.stack }}>
-        <ChoiceChip label="All" selected={group === null} onPress={() => setGroup(null)} />
+        <ChoiceChip label="Any meal" selected={kind === null} onPress={() => setKind(null)} />
+        {MEAL_KINDS.map((k) => (
+          <ChoiceChip key={k.value} label={k.label} selected={kind === k.value} onPress={() => setKind(k.value)} />
+        ))}
+      </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.stack }}>
+        <ChoiceChip label="All foods" selected={group === null} onPress={() => setGroup(null)} />
         {FOOD_GROUPS.map((g) => (
           <ChoiceChip key={g.value} label={g.label} selected={group === g.value} onPress={() => setGroup(g.value)} />
         ))}

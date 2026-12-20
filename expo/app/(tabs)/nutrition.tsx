@@ -138,9 +138,14 @@ export default function NutritionScreen() {
       ) : null}
 
       {day ? (
-        <Button className="mt-margin min-h-[52px]" onPress={() => router.push("/foods")}>
-          Log food
-        </Button>
+        <View className="mt-margin gap-stack">
+          <Button className="min-h-[52px]" onPress={() => router.push("/foods")}>
+            Log food
+          </Button>
+          <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push("/meal-guide")}>
+            What to eat and when
+          </Button>
+        </View>
       ) : null}
     </View>
   );

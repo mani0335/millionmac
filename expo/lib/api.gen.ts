@@ -69,6 +69,7 @@ export interface AddFoodLogOutput {
       fiber: number;
     };
     slug: string;
+    suits: ("first" | "main" | "light" | "snack" | "__unknown__")[];
   };
   eaten: {
     calories: number;
@@ -79,7 +80,7 @@ export interface AddFoodLogOutput {
   };
 }
 export function addFoodLog(input: AddFoodLogInput): Promise<AddFoodLogOutput> {
-  return api.post<AddFoodLogOutput>(`/api/public/food-logs`, input).then((data) => _knownEnums(data, {"props":{"meal":{"enum":["breakfast","first_meal","lunch","snack","pre_workout","post_workout","dinner","shift_meal"]},"food":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]}}}}}) as AddFoodLogOutput);
+  return api.post<AddFoodLogOutput>(`/api/public/food-logs`, input).then((data) => _knownEnums(data, {"props":{"meal":{"enum":["breakfast","first_meal","lunch","snack","pre_workout","post_workout","dinner","shift_meal"]},"food":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]},"suits":{"items":{"enum":["first","main","light","snack"]}}}}}}) as AddFoodLogOutput);
 }
 
 export interface CreateHabitInput {
@@ -195,6 +196,30 @@ export function getDay(input: GetDayInput): Promise<GetDayOutput> {
   return api.get<GetDayOutput>(`/api/public/day` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"habit":{"props":{"color":{"enum":["blue","cyan","violet","green","orange","pink"]},"trackingType":{"enum":["check","number","duration"]},"scheduleType":{"enum":["daily","weekdays","weekends","custom"]},"timeOfDay":{"enum":["morning","afternoon","evening","night"]},"status":{"enum":["active","paused","archived"]}}},"log":{"anyOf":{"object":{"props":{"status":{"enum":["completed","in_progress","skipped"]}}}}}}}}}}) as GetDayOutput);
 }
 
+export interface GetExerciseInput {
+  id: string;
+}
+export interface GetExerciseOutput {
+  id: string;
+  slug: string;
+  name: string;
+  category: "upper" | "lower" | "core" | "full" | "__unknown__";
+  equipment: string;
+  difficulty: "beginner" | "intermediate" | "advanced" | "__unknown__";
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
+  summary: string;
+  steps: string[];
+  cues: string[];
+  mistakes: string[];
+  easier: string;
+  harder: string;
+}
+export function getExercise(input: GetExerciseInput): Promise<GetExerciseOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetExerciseOutput>(`/api/public/exercises/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"category":{"enum":["upper","lower","core","full"]},"difficulty":{"enum":["beginner","intermediate","advanced"]}}}) as GetExerciseOutput);
+}
+
 export interface GetFoodInput {
   id: string;
 }
@@ -213,6 +238,7 @@ export interface GetFoodOutput {
     fiber: number;
   };
   slug: string;
+  suits: ("first" | "main" | "light" | "snack" | "__unknown__")[];
   micros: {
     label: string;
     amount: number;
@@ -223,7 +249,67 @@ export interface GetFoodOutput {
 }
 export function getFood(input: GetFoodInput): Promise<GetFoodOutput> {
   const { id, ...rest } = input;
-  return api.get<GetFoodOutput>(`/api/public/foods/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]}}}) as GetFoodOutput);
+  return api.get<GetFoodOutput>(`/api/public/foods/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]},"suits":{"items":{"enum":["first","main","light","snack"]}}}}) as GetFoodOutput);
+}
+
+export interface GetMealGuideInput {
+  date: string;
+}
+export interface GetMealGuideOutput {
+  pattern: "night" | "rotating" | "work" | "study" | "home" | "__unknown__";
+  lifestyle: string | null;
+  wakeTime: string;
+  sleepTime: string;
+  timesAssumed: boolean;
+  dailyCalories: number | null;
+  slots: {
+    key: string;
+    label: string;
+    meal:
+      | "breakfast"
+      | "first_meal"
+      | "lunch"
+      | "snack"
+      | "pre_workout"
+      | "post_workout"
+      | "dinner"
+      | "shift_meal"
+      | "__unknown__";
+    kind: "first" | "main" | "light" | "snack" | "__unknown__";
+    time: string;
+    targetCalories: number | null;
+    tip: string;
+    ideas: {
+      key: string;
+      name: string;
+      calories: number;
+      protein: number;
+      items: {
+        food: {
+          id: string;
+          name: string;
+          group: "protein" | "carbs" | "fats" | "fruit" | "vegetables" | "__unknown__";
+          diet: "vegan" | "vegetarian" | "egg" | "non_vegetarian" | "__unknown__";
+          servingLabel: string;
+          servingGrams: number;
+          perServing: {
+            calories: number;
+            protein: number;
+            carbs: number;
+            fat: number;
+            fiber: number;
+          };
+          slug: string;
+          suits: ("first" | "main" | "light" | "snack" | "__unknown__")[];
+        };
+        servings: number;
+        calories: number;
+      }[];
+    }[];
+  }[];
+}
+export function getMealGuide(input: GetMealGuideInput): Promise<GetMealGuideOutput> {
+  return api.get<GetMealGuideOutput>(`/api/public/meal-guide` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"pattern":{"enum":["night","rotating","work","study","home"]},"slots":{"items":{"props":{"meal":{"enum":["breakfast","first_meal","lunch","snack","pre_workout","post_workout","dinner","shift_meal"]},"kind":{"enum":["first","main","light","snack"]},"ideas":{"items":{"props":{"items":{"items":{"props":{"food":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]},"suits":{"items":{"enum":["first","main","light","snack"]}}}}}}}}}}}}}}}) as GetMealGuideOutput);
 }
 
 export interface GetNutritionDayInput {
@@ -274,6 +360,7 @@ export interface GetNutritionDayOutput {
         fiber: number;
       };
       slug: string;
+      suits: ("first" | "main" | "light" | "snack" | "__unknown__")[];
     };
     eaten: {
       calories: number;
@@ -292,7 +379,7 @@ export interface GetNutritionDayOutput {
   };
 }
 export function getNutritionDay(input: GetNutritionDayInput): Promise<GetNutritionDayOutput> {
-  return api.get<GetNutritionDayOutput>(`/api/public/nutrition-day` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"missing":{"items":{"enum":["age","height","weight","activity","goal"]}},"entries":{"items":{"props":{"meal":{"enum":["breakfast","first_meal","lunch","snack","pre_workout","post_workout","dinner","shift_meal"]},"food":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]}}}}}}}}) as GetNutritionDayOutput);
+  return api.get<GetNutritionDayOutput>(`/api/public/nutrition-day` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"missing":{"items":{"enum":["age","height","weight","activity","goal"]}},"entries":{"items":{"props":{"meal":{"enum":["breakfast","first_meal","lunch","snack","pre_workout","post_workout","dinner","shift_meal"]},"food":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]},"suits":{"items":{"enum":["first","main","light","snack"]}}}}}}}}}) as GetNutritionDayOutput);
 }
 
 export interface GetProfileOutput {
@@ -333,6 +420,21 @@ export function getProfile(): Promise<GetProfileOutput> {
   return api.get<GetProfileOutput>(`/api/public/profile`).then((data) => _knownEnums(data, {"props":{"peakTime":{"anyOf":{"string":{"enum":["morning","afternoon","evening","night"]}}},"lifestyle":{"anyOf":{"string":{"enum":["corporate","night_shift","day_shift","rotational_shift","work_from_home","college_student","engineering_student","exam_student","freelancer","self_employed","other"]}}},"sex":{"anyOf":{"string":{"enum":["female","male"]}}},"activityLevel":{"anyOf":{"string":{"enum":["sedentary","light","moderate","active","very_active"]}}},"fitnessGoal":{"anyOf":{"string":{"enum":["lose","maintain","muscle","gain","general"]}}},"dietPreference":{"anyOf":{"string":{"enum":["vegetarian","vegan","non_vegetarian","mixed"]}}}}}) as GetProfileOutput);
 }
 
+export interface ListExercisesOutput {
+  exercises: {
+    id: string;
+    slug: string;
+    name: string;
+    category: "upper" | "lower" | "core" | "full" | "__unknown__";
+    equipment: string;
+    difficulty: "beginner" | "intermediate" | "advanced" | "__unknown__";
+    primaryMuscles: string[];
+  }[];
+}
+export function listExercises(): Promise<ListExercisesOutput> {
+  return api.get<ListExercisesOutput>(`/api/public/exercises`).then((data) => _knownEnums(data, {"props":{"exercises":{"items":{"props":{"category":{"enum":["upper","lower","core","full"]},"difficulty":{"enum":["beginner","intermediate","advanced"]}}}}}}) as ListExercisesOutput);
+}
+
 export interface ListFoodsOutput {
   foods: {
     id: string;
@@ -349,10 +451,11 @@ export interface ListFoodsOutput {
       fiber: number;
     };
     slug: string;
+    suits: ("first" | "main" | "light" | "snack" | "__unknown__")[];
   }[];
 }
 export function listFoods(): Promise<ListFoodsOutput> {
-  return api.get<ListFoodsOutput>(`/api/public/foods`).then((data) => _knownEnums(data, {"props":{"foods":{"items":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]}}}}}}) as ListFoodsOutput);
+  return api.get<ListFoodsOutput>(`/api/public/foods`).then((data) => _knownEnums(data, {"props":{"foods":{"items":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]},"suits":{"items":{"enum":["first","main","light","snack"]}}}}}}}) as ListFoodsOutput);
 }
 
 export interface ListHabitsOutput {
@@ -427,6 +530,7 @@ export interface UpdateFoodLogOutput {
       fiber: number;
     };
     slug: string;
+    suits: ("first" | "main" | "light" | "snack" | "__unknown__")[];
   };
   eaten: {
     calories: number;
@@ -438,7 +542,7 @@ export interface UpdateFoodLogOutput {
 }
 export function updateFoodLog(input: UpdateFoodLogInput): Promise<UpdateFoodLogOutput> {
   const { id, ...rest } = input;
-  return api.patch<UpdateFoodLogOutput>(`/api/public/food-logs/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"meal":{"enum":["breakfast","first_meal","lunch","snack","pre_workout","post_workout","dinner","shift_meal"]},"food":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]}}}}}) as UpdateFoodLogOutput);
+  return api.patch<UpdateFoodLogOutput>(`/api/public/food-logs/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"meal":{"enum":["breakfast","first_meal","lunch","snack","pre_workout","post_workout","dinner","shift_meal"]},"food":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]},"suits":{"items":{"enum":["first","main","light","snack"]}}}}}}) as UpdateFoodLogOutput);
 }
 
 export interface UpdateHabitInput {

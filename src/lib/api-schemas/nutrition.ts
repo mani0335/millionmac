@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 
+import { suitsOf } from "@/lib/meal-plan";
 import { intakeOf } from "@/lib/nutrition";
 
 export const Meal = z.enum([
@@ -14,6 +15,8 @@ export const Meal = z.enum([
 ]);
 export const FoodGroup = z.enum(["protein", "carbs", "fats", "fruit", "vegetables"]);
 export const FoodDiet = z.enum(["vegan", "vegetarian", "egg", "non_vegetarian"]);
+/** The kind of meal a food is suggested for: first meal of the day, a main meal, a light meal or a snack. */
+export const MealKind = z.enum(["first", "main", "light", "snack"]);
 
 const Amounts = z.object({
   calories: z.number(),
@@ -34,6 +37,8 @@ export const Food = z.object({
   perServing: Amounts,
   /** Stable key of the food; the phone ships a photo for each key it knows. */
   slug: z.string(),
+  /** The kinds of meal this food is suggested for; empty when it is in no suggestion. */
+  suits: z.array(MealKind),
 });
 
 export const FoodDetail = Food.extend({
@@ -91,6 +96,7 @@ export const toFood = (row: FoodRow): z.infer<typeof Food> => ({
   servingGrams: Number(row.serving_grams),
   perServing: eatenOf(row, 1),
   slug: row.slug,
+  suits: suitsOf(row.slug),
 });
 
 const MICROS: { key: string; label: string; unit: string }[] = [

@@ -4,11 +4,13 @@ Done, nutrition review: calorie deficit floor, conservative adult age safeguard 
 
 Done: sign-in, profile, Today (day ring, counts, week, streak), habits (create, edit, pause, archive, delete), daily tracking with undo, onboarding (name, day, focus areas, guided first habit), lifestyle and body details, Nutrition (estimated targets with explanation, food library of 36 USDA foods with photos, food pages, meal logging).
 
+Done: shift-wise meal plan (meals timed from waking to sleeping per lifestyle, portions sized to the target, add a whole meal to today, food library filter by kind of meal), Gym tab with 20 illustrated exercises and their own pages (muscles, steps, cues, mistakes, easier and harder).
+
 Open, second brief (lifestyle, nutrition, gym):
 - Nutrition: paneer and more Indian foods (need a reliable source, e.g. IFCT), custom foods, custom meal times, micronutrient targets, water logging, AI diet planner and grocery lists
 - Lifestyle profile: work and study details (shift times, working days, classes, exams), sleep target
 - Shift-based routine: personal day boundary, schedules crossing midnight, rotating shifts, conflict and short-sleep warnings
-- Gym & Fitness: exercise library and pages, muscle explorer, weekly plan, workout logging, personal records (needs licensed exercise videos and accurate anatomy art)
+- Gym & Fitness: more exercises, muscle explorer, weekly plan, workout logging, personal records (user chose illustrations with written steps, no videos)
 - Fitness progress: weight entries and chart, comparisons, private progress photos
 - Workout and diet sync, Work & Study Center, LIFEOS Coach, reminders
 
