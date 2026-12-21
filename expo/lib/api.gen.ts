@@ -103,6 +103,35 @@ export function addFoodLogs(input: AddFoodLogsInput): Promise<AddFoodLogsOutput>
   return api.post<AddFoodLogsOutput>(`/api/public/food-log-batch`, input);
 }
 
+export interface AddWaterInput {
+  id: string;
+  date: string;
+  ml: number;
+}
+export interface AddWaterOutput {
+  id: string;
+}
+export function addWater(input: AddWaterInput): Promise<AddWaterOutput> {
+  return api.post<AddWaterOutput>(`/api/public/water`, input);
+}
+
+export interface AddWorkoutSetInput {
+  id: string;
+  workoutId: string;
+  exerciseId: string;
+  reps: number;
+  weightKg: number | null;
+}
+export interface AddWorkoutSetOutput {
+  id: string;
+  exerciseId: string;
+  reps: number;
+  weightKg: number | null;
+}
+export function addWorkoutSet(input: AddWorkoutSetInput): Promise<AddWorkoutSetOutput> {
+  return api.post<AddWorkoutSetOutput>(`/api/public/workout-sets`, input);
+}
+
 export interface CreateHabitInput {
   name: string;
   description: string | null;
@@ -136,6 +165,26 @@ export interface CreateHabitOutput {
 }
 export function createHabit(input: CreateHabitInput): Promise<CreateHabitOutput> {
   return api.post<CreateHabitOutput>(`/api/public/habits`, input).then((data) => _knownEnums(data, {"props":{"color":{"enum":["blue","cyan","violet","green","orange","pink"]},"trackingType":{"enum":["check","number","duration"]},"scheduleType":{"enum":["daily","weekdays","weekends","custom"]},"timeOfDay":{"enum":["morning","afternoon","evening","night"]},"status":{"enum":["active","paused","archived"]}}}) as CreateHabitOutput);
+}
+
+export interface CreateWorkoutInput {
+  id: string;
+  date: string;
+  name: string;
+  planId?: string;
+}
+export interface CreateWorkoutOutput {
+  id: string;
+  date: string;
+  name: string;
+  planId: string | null;
+  finished: boolean;
+  setCount: number;
+  exerciseCount: number;
+  volumeKg: number;
+}
+export function createWorkout(input: CreateWorkoutInput): Promise<CreateWorkoutOutput> {
+  return api.post<CreateWorkoutOutput>(`/api/public/workouts`, input);
 }
 
 export interface DeleteAccountOutput {
@@ -179,6 +228,51 @@ export interface DeleteHabitOutput {
 export function deleteHabit(input: DeleteHabitInput): Promise<DeleteHabitOutput> {
   const { id, ...rest } = input;
   return api.delete<DeleteHabitOutput>(`/api/public/habits/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface DeleteWaterInput {
+  id: string;
+}
+export interface DeleteWaterOutput {
+  ok: boolean;
+}
+export function deleteWater(input: DeleteWaterInput): Promise<DeleteWaterOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteWaterOutput>(`/api/public/water/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface DeleteWorkoutInput {
+  id: string;
+}
+export interface DeleteWorkoutOutput {
+  ok: boolean;
+}
+export function deleteWorkout(input: DeleteWorkoutInput): Promise<DeleteWorkoutOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteWorkoutOutput>(`/api/public/workouts/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface DeleteWorkoutSetInput {
+  id: string;
+}
+export interface DeleteWorkoutSetOutput {
+  ok: boolean;
+}
+export function deleteWorkoutSet(input: DeleteWorkoutSetInput): Promise<DeleteWorkoutSetOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteWorkoutSetOutput>(`/api/public/workout-sets/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface FinishWorkoutInput {
+  id: string;
+  finished: boolean;
+}
+export interface FinishWorkoutOutput {
+  ok: boolean;
+}
+export function finishWorkout(input: FinishWorkoutInput): Promise<FinishWorkoutOutput> {
+  const { id, ...rest } = input;
+  return api.patch<FinishWorkoutOutput>(`/api/public/workouts/${encodeURIComponent(String(id))}`, rest);
 }
 
 export interface GetDayInput {
@@ -252,6 +346,29 @@ export interface GetExerciseOutput {
 export function getExercise(input: GetExerciseInput): Promise<GetExerciseOutput> {
   const { id, ...rest } = input;
   return api.get<GetExerciseOutput>(`/api/public/exercises/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"category":{"enum":["upper","lower","core","full"]},"difficulty":{"enum":["beginner","intermediate","advanced"]}}}) as GetExerciseOutput);
+}
+
+export interface GetExerciseProgressInput {
+  id: string;
+}
+export interface GetExerciseProgressOutput {
+  best: {
+    reps: number;
+    weightKg: number | null;
+    date: string;
+  } | null;
+  estimatedOneRepMaxKg: number | null;
+  recent: {
+    date: string;
+    sets: {
+      reps: number;
+      weightKg: number | null;
+    }[];
+  }[];
+}
+export function getExerciseProgress(input: GetExerciseProgressInput): Promise<GetExerciseProgressOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetExerciseProgressOutput>(`/api/public/exercise-progress/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetFoodInput {
@@ -411,9 +528,25 @@ export interface GetNutritionDayOutput {
     fat: number;
     fiber: number;
   };
+  waterMl?: number;
 }
 export function getNutritionDay(input: GetNutritionDayInput): Promise<GetNutritionDayOutput> {
   return api.get<GetNutritionDayOutput>(`/api/public/nutrition-day` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"missing":{"items":{"enum":["age","height","weight","activity","goal"]}},"entries":{"items":{"props":{"meal":{"enum":["breakfast","first_meal","lunch","snack","pre_workout","post_workout","dinner","shift_meal"]},"food":{"props":{"group":{"enum":["protein","carbs","fats","fruit","vegetables"]},"diet":{"enum":["vegan","vegetarian","egg","non_vegetarian"]},"suits":{"items":{"enum":["first","main","light","snack"]}}}}}}}}}) as GetNutritionDayOutput);
+}
+
+export interface GetNutritionWeekInput {
+  date: string;
+}
+export interface GetNutritionWeekOutput {
+  days: {
+    date: string;
+    calories: number;
+    protein: number;
+    entries: number;
+  }[];
+}
+export function getNutritionWeek(input: GetNutritionWeekInput): Promise<GetNutritionWeekOutput> {
+  return api.get<GetNutritionWeekOutput>(`/api/public/nutrition-week` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetProfileOutput {
@@ -452,6 +585,78 @@ export interface GetProfileOutput {
 }
 export function getProfile(): Promise<GetProfileOutput> {
   return api.get<GetProfileOutput>(`/api/public/profile`).then((data) => _knownEnums(data, {"props":{"peakTime":{"anyOf":{"string":{"enum":["morning","afternoon","evening","night"]}}},"lifestyle":{"anyOf":{"string":{"enum":["corporate","night_shift","day_shift","rotational_shift","work_from_home","college_student","engineering_student","exam_student","freelancer","self_employed","other"]}}},"sex":{"anyOf":{"string":{"enum":["female","male"]}}},"activityLevel":{"anyOf":{"string":{"enum":["sedentary","light","moderate","active","very_active"]}}},"fitnessGoal":{"anyOf":{"string":{"enum":["lose","maintain","muscle","gain","general"]}}},"dietPreference":{"anyOf":{"string":{"enum":["vegetarian","vegan","non_vegetarian","mixed"]}}}}}) as GetProfileOutput);
+}
+
+export interface GetWorkoutInput {
+  id: string;
+}
+export interface GetWorkoutOutput {
+  id: string;
+  date: string;
+  name: string;
+  planId: string | null;
+  finished: boolean;
+  setCount: number;
+  exerciseCount: number;
+  volumeKg: number;
+  sets: {
+    id: string;
+    exerciseId: string;
+    reps: number;
+    weightKg: number | null;
+  }[];
+  plan: {
+    exerciseId: string;
+    sets: number;
+    reps: string;
+    restSeconds: number;
+  }[];
+  exercises: {
+    id: string;
+    slug: string;
+    name: string;
+    category: "upper" | "lower" | "core" | "full" | "__unknown__";
+    equipment: string;
+    difficulty: "beginner" | "intermediate" | "advanced" | "__unknown__";
+    primaryMuscles: string[];
+  }[];
+}
+export function getWorkout(input: GetWorkoutInput): Promise<GetWorkoutOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetWorkoutOutput>(`/api/public/workouts/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"exercises":{"items":{"props":{"category":{"enum":["upper","lower","core","full"]},"difficulty":{"enum":["beginner","intermediate","advanced"]}}}}}}) as GetWorkoutOutput);
+}
+
+export interface GetWorkoutPlanInput {
+  id: string;
+}
+export interface GetWorkoutPlanOutput {
+  id: string;
+  slug: string;
+  name: string;
+  level: "beginner" | "intermediate" | "advanced" | "__unknown__";
+  focus: string;
+  minutes: number;
+  summary: string;
+  exerciseCount: number;
+  coverSlug: string | null;
+  items: {
+    exercise: {
+      id: string;
+      slug: string;
+      name: string;
+      category: "upper" | "lower" | "core" | "full" | "__unknown__";
+      equipment: string;
+      difficulty: "beginner" | "intermediate" | "advanced" | "__unknown__";
+      primaryMuscles: string[];
+    };
+    sets: number;
+    reps: string;
+    restSeconds: number;
+  }[];
+}
+export function getWorkoutPlan(input: GetWorkoutPlanInput): Promise<GetWorkoutPlanOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetWorkoutPlanOutput>(`/api/public/workout-plans/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"level":{"enum":["beginner","intermediate","advanced"]},"items":{"items":{"props":{"exercise":{"props":{"category":{"enum":["upper","lower","core","full"]},"difficulty":{"enum":["beginner","intermediate","advanced"]}}}}}}}}) as GetWorkoutPlanOutput);
 }
 
 export interface ListExercisesOutput {
@@ -511,6 +716,53 @@ export interface ListHabitsOutput {
 }
 export function listHabits(): Promise<ListHabitsOutput> {
   return api.get<ListHabitsOutput>(`/api/public/habits`).then((data) => _knownEnums(data, {"props":{"habits":{"items":{"props":{"color":{"enum":["blue","cyan","violet","green","orange","pink"]},"trackingType":{"enum":["check","number","duration"]},"scheduleType":{"enum":["daily","weekdays","weekends","custom"]},"timeOfDay":{"enum":["morning","afternoon","evening","night"]},"status":{"enum":["active","paused","archived"]}}}}}}) as ListHabitsOutput);
+}
+
+export interface ListWorkoutPlansOutput {
+  plans: {
+    id: string;
+    slug: string;
+    name: string;
+    level: "beginner" | "intermediate" | "advanced" | "__unknown__";
+    focus: string;
+    minutes: number;
+    summary: string;
+    exerciseCount: number;
+    coverSlug: string | null;
+  }[];
+}
+export function listWorkoutPlans(): Promise<ListWorkoutPlansOutput> {
+  return api.get<ListWorkoutPlansOutput>(`/api/public/workout-plans`).then((data) => _knownEnums(data, {"props":{"plans":{"items":{"props":{"level":{"enum":["beginner","intermediate","advanced"]}}}}}}) as ListWorkoutPlansOutput);
+}
+
+export interface ListWorkoutsInput {
+  date: string;
+  offset?: number;
+}
+export interface ListWorkoutsOutput {
+  week: {
+    days: {
+      date: string;
+      workouts: number;
+    }[];
+    workouts: number;
+    sets: number;
+    volumeKg: number;
+  };
+  workouts: {
+    id: string;
+    date: string;
+    name: string;
+    planId: string | null;
+    finished: boolean;
+    setCount: number;
+    exerciseCount: number;
+    volumeKg: number;
+  }[];
+  nextOffset: number | null;
+}
+export function listWorkouts(input: ListWorkoutsInput): Promise<ListWorkoutsOutput> {
+  return api.get<ListWorkoutsOutput>(`/api/public/workouts` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface SetHabitLogInput {

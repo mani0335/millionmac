@@ -48,6 +48,8 @@ export const Route = createFileRoute("/api/public/nutrition-day")({
             fat: z.number(),
             fiber: z.number(),
           }),
+          /** Water logged for the day, in millilitres. */
+          waterMl: z.number().optional(),
         }),
         handler: async ({ input, supabase, userId }) => {
           const profile = await supabase
@@ -86,7 +88,16 @@ export const Route = createFileRoute("/api/public/nutrition-day")({
               eaten: eatenOf(row.foods, servings),
             };
           });
+          // A day's glasses of water: a handful of rows.
+          const water = await supabase
+            .from("water_logs")
+            .select("ml")
+            .eq("user_id", userId)
+            .eq("log_date", input.date)
+            .limit(500);
+          if (water.error) throw water.error;
           return {
+            waterMl: water.data.reduce((sum, w) => sum + w.ml, 0),
             date: input.date,
             targets: underAge ? null : estimateTargets(body),
             missing: missingDetails(body),

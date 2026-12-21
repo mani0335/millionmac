@@ -1,4 +1,4 @@
-// LIFEOS meal plan by shift. Pure functions: which meals a day holds for a lifestyle, when they fall between
+// MILLIONmac meal plan by shift. Pure functions: which meals a day holds for a lifestyle, when they fall between
 // waking and sleeping, and which library foods suit each. Amounts always come from the stored food values.
 
 export type MealKind = "first" | "main" | "light" | "snack";

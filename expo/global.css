@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. LIFEOS: activity rings at
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. MILLIONmac: activity rings at
    night. Charcoal ground, lime on the day ring, the main action and what is selected; cyan and orange are the second
    and third ring colours. */
 @layer base {

@@ -100,6 +100,10 @@ export default function RootLayout() {
                       <Stack.Screen name="foods/[id]" options={{ headerShown: true, title: "" }} />
                       <Stack.Screen name="meal-guide" options={{ headerShown: true, title: "Meal plan" }} />
                       <Stack.Screen name="exercises/[id]" options={{ headerShown: true, title: "" }} />
+                      <Stack.Screen name="routines/[id]" options={{ headerShown: true, title: "" }} />
+                      <Stack.Screen name="workouts/index" options={{ headerShown: true, title: "Your workouts" }} />
+                      <Stack.Screen name="workouts/[id]" options={{ headerShown: true, title: "Workout" }} />
+                      <Stack.Screen name="workouts/pick" options={{ presentation: "modal", headerShown: true, title: "Add an exercise" }} />
                       <Stack.Screen name="body" options={{ headerShown: true, title: "Lifestyle and body" }} />
                       <Stack.Screen name="targets" options={{ headerShown: true, title: "Your targets" }} />
                       <Stack.Screen name="privacy" options={{ headerShown: true, title: "Privacy" }} />

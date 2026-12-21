@@ -9,7 +9,18 @@ import { ProgressRing } from "@/components/native";
 import { LoadFailed, RowsSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { getNutritionDay, type GetNutritionDayOutput } from "@/lib/api.gen";
+import { randomUUID } from "expo-crypto";
+import { Card } from "@/components/ui/Card";
+import { useToast } from "@/components/ui/Toast";
+import {
+  addWater,
+  deleteWater,
+  getNutritionDay,
+  getNutritionWeek,
+  type GetNutritionDayOutput,
+  type GetNutritionWeekOutput,
+} from "@/lib/api.gen";
+import { tick } from "@/lib/haptics";
 import { foodPhoto } from "@/lib/food-photos";
 import { readable } from "@/lib/layout";
 import { formatAmount, formatKcal, formatServings, localDate, mealLabel, MEALS, useLifeColors } from "@/lib/lifeos";
@@ -33,13 +44,22 @@ export default function NutritionScreen() {
   const [day, setDay] = useState<GetNutritionDayOutput | null>(null);
   const [failed, setFailed] = useState(false);
   const loadVersion = useRef(0);
+  const toast = useToast();
+  const [week, setWeek] = useState<GetNutritionWeekOutput | null>(null);
+  // Water added on this screen and not yet confirmed by a fresh read of the day.
+  const [waterAdded, setWaterAdded] = useState(0);
 
   const load = useCallback(async () => {
     const version = ++loadVersion.current;
     try {
-      const next = await getNutritionDay({ date: localDate() });
+      const [next, days] = await Promise.all([
+        getNutritionDay({ date: localDate() }),
+        getNutritionWeek({ date: localDate() }).catch(() => null),
+      ]);
       if (version !== loadVersion.current) return;
       setDay(next);
+      setWaterAdded(0);
+      if (days) setWeek(days);
       setFailed(false);
     } catch {
       if (version !== loadVersion.current) return;
@@ -64,6 +84,31 @@ export default function NutritionScreen() {
     const other = entries.filter((e) => !MEALS.some((m) => m.value === e.meal));
     return known.concat([{ title: "Other", data: other }]).filter((s) => s.data.length > 0);
   }, [day]);
+
+  const drink = async (ml: number) => {
+    const id = randomUUID();
+    const date = localDate();
+    tick();
+    setWaterAdded((n) => n + ml);
+    try {
+      await addWater({ id, date, ml });
+      toast.show({
+        message: `${ml} ml of water added`,
+        action: {
+          label: "Undo",
+          onPress: () => {
+            deleteWater({ id })
+              .then(() => load())
+              .catch(() => toast.show({ message: "Couldn't undo. Check your connection." }));
+          },
+        },
+      });
+      void load();
+    } catch {
+      setWaterAdded((n) => n - ml);
+      toast.show({ message: "Couldn't save the water. Check your connection and try again." });
+    }
+  };
 
   const targets = day?.targets ?? null;
   const totals = day?.totals;
@@ -136,6 +181,9 @@ export default function NutritionScreen() {
           ) : null}
         </View>
       ) : null}
+
+      {day ? <Water ml={(day.waterMl ?? 0) + waterAdded} target={targets?.waterMl ?? null} color={life.hue("cyan")} onAdd={(ml) => void drink(ml)} /> : null}
+      {day && week ? <Week days={week.days} target={targets?.calories ?? null} color={life.hue("orange")} /> : null}
 
       {day ? (
         <View className="mt-margin gap-stack">
@@ -219,5 +267,66 @@ function Macro({ label, eaten, target, color }: { label: string; eaten: number; 
         <View style={{ width: `${share * 100}%`, height: 6, borderRadius: 3, backgroundColor: color }} />
       </View>
     </View>
+  );
+}
+
+function Water({ ml, target, color, onAdd }: { ml: number; target: number | null; color: string; onAdd: (ml: number) => void }) {
+  const share = target ? Math.min(1, ml / target) : 0;
+  return (
+    <Card className="mt-margin gap-item p-inset">
+      <View className="flex-row items-baseline justify-between" accessible accessibilityLabel={target ? `Water: ${ml} of ${target} millilitres` : `Water: ${ml} millilitres`}>
+        <Text className="text-[17px] font-semibold text-foreground">Water</Text>
+        <Text className="text-[15px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+          {target ? `${ml.toLocaleString()} / ${target.toLocaleString()} ml` : `${ml.toLocaleString()} ml today`}
+        </Text>
+      </View>
+      {target ? (
+        <View className="h-[8px] overflow-hidden rounded-full bg-muted">
+          <View style={{ width: `${share * 100}%`, height: 8, borderRadius: 4, backgroundColor: color }} />
+        </View>
+      ) : null}
+      <View className="flex-row gap-stack">
+        <Button variant="tinted" className="flex-1" accessibilityLabel="Add 250 millilitres of water" onPress={() => onAdd(250)}>
+          + 250 ml
+        </Button>
+        <Button variant="tinted" className="flex-1" accessibilityLabel="Add 500 millilitres of water" onPress={() => onAdd(500)}>
+          + 500 ml
+        </Button>
+      </View>
+    </Card>
+  );
+}
+
+function Week({ days, target, color }: { days: GetNutritionWeekOutput["days"]; target: number | null; color: string }) {
+  const logged = days.filter((d) => d.entries > 0);
+  if (logged.length === 0) return null;
+  const top = Math.max(target ?? 0, ...days.map((d) => d.calories), 1);
+  const average = Math.round(logged.reduce((n, d) => n + d.calories, 0) / logged.length);
+  return (
+    <Card className="mt-item gap-item p-inset">
+      <View className="flex-row items-baseline justify-between">
+        <Text className="text-[17px] font-semibold text-foreground">Last 7 days</Text>
+        <Text className="text-[15px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+          {`${formatKcal(average)} kcal a day on ${logged.length} logged ${logged.length === 1 ? "day" : "days"}`}
+        </Text>
+      </View>
+      <View className="h-[96px] flex-row items-end gap-stack">
+        {days.map((d) => {
+          const [y, m, dd] = d.date.split("-").map(Number);
+          const letter = new Date(y ?? 1970, (m ?? 1) - 1, dd ?? 1).toLocaleDateString(undefined, { weekday: "narrow" });
+          return (
+            <View key={d.date} className="flex-1 items-center gap-inline" accessible accessibilityLabel={`${d.date}: ${formatKcal(d.calories)} kilocalories`}>
+              <View className="w-full flex-1 justify-end overflow-hidden rounded-[8px] bg-muted">
+                <View style={{ height: `${(d.calories / top) * 100}%`, backgroundColor: color, borderRadius: 8 }} />
+              </View>
+              <Text className="text-[13px] text-muted-foreground">{letter}</Text>
+            </View>
+          );
+        })}
+      </View>
+      {target ? (
+        <Text className="text-[13px] text-muted-foreground">{`A full bar is your estimated target of ${formatKcal(target)} kcal or the highest day, whichever is larger.`}</Text>
+      ) : null}
+    </Card>
   );
 }

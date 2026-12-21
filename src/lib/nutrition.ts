@@ -1,4 +1,4 @@
-// LIFEOS nutrition estimates. Pure functions: every figure the app shows comes from here and from stored records.
+// MILLIONmac nutrition estimates. Pure functions: every figure the app shows comes from here and from stored records.
 // These are estimates for healthy adults, never a medical prescription.
 
 export type Sex = "female" | "male";

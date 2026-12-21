@@ -1,4 +1,4 @@
-// LIFEOS: design your day. Shared look and wording for habits: hues, states, schedules and dates.
+// MILLIONmac: design your day. Shared look and wording for habits: hues, states, schedules and dates.
 import type { SFSymbol } from "expo-symbols";
 
 import type { ListHabitsOutput } from "./api.gen";
@@ -269,4 +269,32 @@ export function habitSymbol(habit: Pick<Habit, "category" | "trackingType">): SF
     default:
       return habit.trackingType === "duration" ? "timer" : habit.trackingType === "number" ? "gauge" : "checkmark.circle";
   }
+}
+
+/** Kilograms as people say them: "62.5", "1,240". */
+export function formatKg(kg: number): string {
+  return (Math.round(kg * 10) / 10).toLocaleString(undefined, { maximumFractionDigits: 1 });
+}
+
+/** One logged set: "8 × 60 kg", or "12 reps" for a bodyweight set. */
+export function formatSet(set: { reps: number; weightKg: number | null }): string {
+  return set.weightKg === null ? `${set.reps} reps` : `${set.reps} × ${formatKg(set.weightKg)} kg`;
+}
+
+/** A stored calendar date ("2026-12-21") as "Mon, Dec 21", or "Today". */
+export function formatDay(date: string, today = localDate()): string {
+  if (date === today) return "Today";
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+
+/** A number a person typed, with a comma or a dot; null when it is not a number. */
+export function parseAmount(text: string): number | null {
+  const n = Number(text.trim().replace(",", "."));
+  return text.trim() !== "" && Number.isFinite(n) ? n : null;
+}
+
+/** "1 set", "3 sets". */
+export function countOf(n: number, thing: string): string {
+  return `${n} ${thing}${n === 1 ? "" : "s"}`;
 }

@@ -354,9 +354,223 @@ export type Database = {
         }
         Relationships: []
       }
+      water_logs: {
+        Row: {
+          created_at: string
+          id: string
+          log_date: string
+          ml: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          log_date: string
+          ml: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          log_date?: string
+          ml?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workout_plan_items: {
+        Row: {
+          exercise_id: string
+          id: string
+          plan_id: string
+          position: number
+          reps: string
+          rest_seconds: number
+          sets: number
+        }
+        ComputedFields: never
+        Insert: {
+          exercise_id: string
+          id?: string
+          plan_id: string
+          position: number
+          reps: string
+          rest_seconds: number
+          sets: number
+        }
+        Update: {
+          exercise_id?: string
+          id?: string
+          plan_id?: string
+          position?: number
+          reps?: string
+          rest_seconds?: number
+          sets?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_plan_items_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_plan_items_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "workout_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_plans: {
+        Row: {
+          created_at: string
+          focus: string
+          id: string
+          level: string
+          minutes: number
+          name: string
+          slug: string
+          sort_order: number
+          summary: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          focus: string
+          id?: string
+          level: string
+          minutes: number
+          name: string
+          slug: string
+          sort_order?: number
+          summary: string
+        }
+        Update: {
+          created_at?: string
+          focus?: string
+          id?: string
+          level?: string
+          minutes?: number
+          name?: string
+          slug?: string
+          sort_order?: number
+          summary?: string
+        }
+        Relationships: []
+      }
+      workout_sessions: {
+        Row: {
+          created_at: string
+          finished_at: string | null
+          id: string
+          log_date: string
+          name: string
+          plan_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          finished_at?: string | null
+          id?: string
+          log_date: string
+          name: string
+          plan_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          finished_at?: string | null
+          id?: string
+          log_date?: string
+          name?: string
+          plan_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_sessions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "workout_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_sets: {
+        Row: {
+          created_at: string
+          exercise_id: string
+          id: string
+          reps: number
+          session_id: string
+          user_id: string
+          weight_kg: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exercise_id: string
+          id?: string
+          reps: number
+          session_id: string
+          user_id?: string
+          weight_kg?: number | null
+        }
+        Update: {
+          created_at?: string
+          exercise_id?: string
+          id?: string
+          reps?: number
+          session_id?: string
+          user_id?: string
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_sets_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_sets_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workout_session_totals"
+            referencedColumns: ["session_id"]
+          },
+          {
+            foreignKeyName: "workout_sets_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workout_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
-      [_ in never]: never
+      workout_session_totals: {
+        Row: {
+          exercise_count: number | null
+          reps: number | null
+          session_id: string | null
+          set_count: number | null
+          user_id: string | null
+          volume_kg: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never

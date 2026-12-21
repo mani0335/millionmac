@@ -1,4 +1,4 @@
-# LIFEOS roadmap
+# MILLIONmac roadmap
 
 Done, nutrition review: calorie deficit floor, conservative adult age safeguard and food Undo refresh.
 Done, meal-plan review: whole-meal saving and Undo use single statements; retrying a lost response reuses entry IDs.
@@ -9,15 +9,17 @@ Done: shift-wise meal plan (meals timed from waking to sleeping per lifestyle, p
 
 Done: chosen design J1 on Today (three rings for habits, calories and protein, stat tiles, next-meal card, week capsules, habit cards) with lime, cyan and orange colours across the app and an evenly spaced bottom bar.
 
+Done: renamed to MILLIONmac with an infinity-symbol logo; Gym grew to 46 exercises with search and muscle filter, 7 ready-made workouts, workout logging (sets, reps, kg), weekly summary, history and personal records; Nutrition grew to 92 USDA foods with sugar, sodium and saturated fat, a water tracker and a 7-day calorie chart.
+
 Open, design: carry the Today card style to Habits, Nutrition, Gym and You; a focus ring once the focus timer exists.
 
 Open, second brief (lifestyle, nutrition, gym):
-- Nutrition: paneer and more Indian foods (need a reliable source, e.g. IFCT), custom foods, custom meal times, micronutrient targets, water logging, AI diet planner and grocery lists
+- Nutrition: paneer and more Indian foods (need a reliable source, e.g. IFCT), custom foods, custom meal times, micronutrient targets, meal ideas using the new foods, AI diet planner and grocery lists
 - Lifestyle profile: work and study details (shift times, working days, classes, exams), sleep target
 - Shift-based routine: personal day boundary, schedules crossing midnight, rotating shifts, conflict and short-sleep warnings
-- Gym & Fitness: more exercises, muscle explorer, weekly plan, workout logging, personal records (user chose illustrations with written steps, no videos)
+- Gym & Fitness: weekly plan by day, rest timer, own routines, progress charts (user chose illustrations with written steps, no videos)
 - Fitness progress: weight entries and chart, comparisons, private progress photos
-- Workout and diet sync, Work & Study Center, LIFEOS Coach, reminders
+- Workout and diet sync, Work & Study Center, MILLIONmac Coach, reminders
 
 Open, first brief:
 - Forgot password, Google sign-in, notification preferences

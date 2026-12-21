@@ -87,6 +87,9 @@ export default function FoodLibraryScreen() {
           onPress={() => setOnlyMyDiet((v) => !v)}
         />
       ) : null}
+      {foods !== null ? (
+        <Text className="text-[13px] text-muted-foreground">{`${shown.length} of ${foods.length} foods · values from USDA FoodData Central`}</Text>
+      ) : null}
       {foods === null ? failed ? <LoadFailed what="the food library" onRetry={() => void load()} /> : <RowsSkeleton rows={6} /> : null}
     </View>
   );

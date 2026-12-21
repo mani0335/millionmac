@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
@@ -65,12 +66,18 @@ export default function SignInScreen() {
         }}
       >
         <View>
+          <Image
+            source={require("../assets/icon.png")}
+            style={{ width: 84, height: 84, borderRadius: 22, marginBottom: space.inset }}
+            contentFit="cover"
+            accessibilityLabel="MILLIONmac logo, an infinity symbol"
+          />
           <Text
             accessibilityRole="header"
-            className="text-primary"
-            style={{ fontSize: 44, lineHeight: 52, fontWeight: "800", letterSpacing: 6 }}
+            className="text-foreground"
+            style={{ fontSize: 38, lineHeight: 46, fontWeight: "800", letterSpacing: 1 }}
           >
-            LIFEOS
+            MILLION<Text className="text-primary" style={{ fontSize: 38, lineHeight: 46, fontWeight: "800" }}>mac</Text>
           </Text>
           <Text className="mt-stack text-[17px] text-muted-foreground">Design your day. Build your future.</Text>
         </View>

@@ -29,6 +29,13 @@
       "when": 1797766388099,
       "tag": "0003_exercise_library",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797843756048,
+      "tag": "0004_gym_food_expansion",
+      "breakpoints": true
     }
   ]
 }

@@ -6,9 +6,9 @@ import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
 
 const PARAGRAPHS = [
-  "LIFEOS stores the email address you sign in with, your name, your wake-up time, bedtime and timezone, and the habits and daily records you create.",
+  "MILLIONmac stores the email address you sign in with, your name, your wake-up time, bedtime and timezone, the body and lifestyle details you add, and the habits, food, water and workouts you record.",
   "This information is used only to show you your own day and progress. Only you can read or change it.",
-  "You can delete your account, habits and history at any time from the You tab. Deleting is permanent.",
+  "You can delete your account and everything you recorded at any time from the You tab. Deleting is permanent.",
 ];
 
 export default function PrivacyScreen() {

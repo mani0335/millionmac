@@ -100,6 +100,9 @@ export const toFood = (row: FoodRow): z.infer<typeof Food> => ({
 });
 
 const MICROS: { key: string; label: string; unit: string }[] = [
+  { key: "sugar_g", label: "Sugars", unit: "g" },
+  { key: "saturated_fat_g", label: "Saturated fat", unit: "g" },
+  { key: "sodium_mg", label: "Sodium", unit: "mg" },
   { key: "calcium_mg", label: "Calcium", unit: "mg" },
   { key: "iron_mg", label: "Iron", unit: "mg" },
   { key: "magnesium_mg", label: "Magnesium", unit: "mg" },

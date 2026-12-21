@@ -8,10 +8,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LoadFailed, RowsSkeleton } from "@/components/ScreenStates";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
-import { getExercise, type GetExerciseOutput } from "@/lib/api.gen";
+import { getExercise, getExerciseProgress, type GetExerciseOutput, type GetExerciseProgressOutput } from "@/lib/api.gen";
 import { exerciseArt } from "@/lib/exercise-art";
 import { readable } from "@/lib/layout";
-import { difficultyLabel, exerciseCategoryLabel, useLifeColors } from "@/lib/lifeos";
+import { difficultyLabel, exerciseCategoryLabel, formatDay, formatKg, formatSet, useLifeColors } from "@/lib/lifeos";
 import { symbolProps } from "@/lib/symbols";
 import { space } from "@/lib/theme";
 
@@ -22,6 +22,7 @@ export default function ExerciseScreen() {
   const violet = life.hue("violet");
   const [exercise, setExercise] = useState<GetExerciseOutput | null>(null);
   const [failed, setFailed] = useState(false);
+  const [progress, setProgress] = useState<GetExerciseProgressOutput | null>(null);
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -34,7 +35,11 @@ export default function ExerciseScreen() {
 
   useEffect(() => {
     void load();
-  }, [load]);
+    // Their own record of this exercise; the page is complete without it, so a failure here stays quiet.
+    getExerciseProgress({ id })
+      .then(setProgress)
+      .catch(() => {});
+  }, [load, id]);
 
   const art = exercise ? exerciseArt(exercise.slug) : undefined;
 
@@ -72,6 +77,36 @@ export default function ExerciseScreen() {
                 <Fact label="Area" value={exerciseCategoryLabel(exercise.category)} />
                 <Fact label="You need" value={exercise.equipment} />
               </Card>
+
+              {progress?.best ? (
+                <View className="gap-item">
+                  <Heading>Your record</Heading>
+                  <Card className="gap-stack p-inset">
+                    <View className="flex-row items-baseline justify-between gap-item">
+                      <Text className="text-[28px] font-bold text-primary" style={{ fontVariant: ["tabular-nums"], lineHeight: 34 }}>
+                        {formatSet(progress.best)}
+                      </Text>
+                      <Text className="text-[15px] text-muted-foreground">{`Best set · ${formatDay(progress.best.date)}`}</Text>
+                    </View>
+                    {progress.estimatedOneRepMaxKg !== null ? (
+                      <Text className="text-[15px] text-muted-foreground">
+                        {`Estimated one-rep maximum: about ${formatKg(progress.estimatedOneRepMaxKg)} kg. An estimate from your best set, not a tested lift.`}
+                      </Text>
+                    ) : null}
+                    {progress.recent.map((day) => (
+                      <View key={day.date}>
+                        <View className="h-hairline bg-border" />
+                        <View className="min-h-[44px] flex-row items-center gap-item py-stack">
+                          <Text className="w-[96px] text-[15px] text-muted-foreground">{formatDay(day.date)}</Text>
+                          <Text className="flex-1 text-[15px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                            {day.sets.map(formatSet).join("  ·  ")}
+                          </Text>
+                        </View>
+                      </View>
+                    ))}
+                  </Card>
+                </View>
+              ) : null}
 
               <View className="gap-item">
                 <Heading>Muscles worked</Heading>
@@ -139,7 +174,7 @@ export default function ExerciseScreen() {
               </View>
 
               <Text className="text-[13px] text-muted-foreground">
-                The picture is an illustration made for LIFEOS, not a photo or a video, and its highlighted muscles are a guide. Stop if you feel pain, and ask a qualified trainer or doctor first if you have an injury or a health condition.
+                The picture is an illustration made for MILLIONmac, not a photo or a video, and its highlighted muscles are a guide. Stop if you feel pain, and ask a qualified trainer or doctor first if you have an injury or a health condition.
               </Text>
             </View>
           </>

@@ -1,4 +1,4 @@
-// LIFEOS productivity rules. Pure functions: no server or database imports, so they are testable and reusable.
+// MILLIONmac productivity rules. Pure functions: no server or database imports, so they are testable and reusable.
 // - A day's habit completion = completed scheduled habits / total scheduled habits x 100.
 // - Days with nothing scheduled have no percentage (null) and never count as missed.
 // - A skipped habit is never counted as completed.

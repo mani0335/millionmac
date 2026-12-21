@@ -233,7 +233,7 @@ export default function OnboardingScreen() {
         {step === 0 ? (
           <>
             <Heading
-              title="Welcome to LIFEOS"
+              title="Welcome to MILLIONmac"
               body="A minute of setup, then your first day. What should we call you?"
             />
             <Input
@@ -255,7 +255,7 @@ export default function OnboardingScreen() {
           <>
             <Heading
               title={name.trim() ? `Your day, ${name.trim().split(/\s+/)[0]}` : "Your day"}
-              body="LIFEOS plans around when you're awake and when you do your best work."
+              body="MILLIONmac plans around when you're awake and when you do your best work."
             />
             <Card className="px-inset py-stack">
               <DateField
