@@ -29,6 +29,7 @@ import { formatDay, formatKg, formatSet, parseAmount } from "@/lib/lifeos";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { subscribeExercisePick } from "@/lib/workout-pick";
+import { RetryableAdds } from "@/lib/retryable-add";
 
 type Exercise = ListExercisesOutput["exercises"][number];
 type LoggedSet = GetWorkoutOutput["sets"][number];
@@ -53,6 +54,8 @@ export default function WorkoutScreen() {
   const [busy, setBusy] = useState(false);
   const version = useRef(0);
   const writes = useRef(0);
+  const setAttempts = useRef(new RetryableAdds<LoggedSet>());
+  const [unsaved, setUnsaved] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     const v = ++version.current;
@@ -60,7 +63,8 @@ export default function WorkoutScreen() {
       const next = await getWorkout({ id });
       // An answer that started before a newer change would bring the older list back.
       if (v !== version.current || writes.current > 0) return;
-      setWorkout(next);
+      const pending = setAttempts.current.values();
+      setWorkout({ ...next, sets: [...next.sets, ...pending.filter((s) => !next.sets.some((saved) => saved.id === s.id))] });
       setFailed(false);
     } catch {
       if (v === version.current) setFailed(true);
@@ -119,9 +123,11 @@ export default function WorkoutScreen() {
     writes.current++;
     try {
       await change();
+      return true;
     } catch {
       undo();
       toast.show({ message: failedMessage });
+      return false;
     } finally {
       writes.current--;
       // The totals come from the saved sets, so they are read again after each change.
@@ -129,7 +135,27 @@ export default function WorkoutScreen() {
     }
   };
 
+  const saveSet = async (set: LoggedSet) => {
+    const attempt = setAttempts.current.begin(set.id, () => set);
+    if (!attempt) return;
+    setUnsaved((old) => ({ ...old, [set.id]: true }));
+    const saved = await write(
+      () => addWorkoutSet({ id: attempt.id, workoutId: id, exerciseId: attempt.exerciseId, reps: attempt.reps, weightKg: attempt.weightKg }),
+      "Set not confirmed. Check your connection and tap Retry set.",
+      () => {},
+    );
+    setAttempts.current.complete(set.id, saved);
+    setUnsaved((old) => ({ ...old, [set.id]: !saved }));
+    if (writes.current === 0) void load();
+  };
+
   const addSet = (block: Block) => {
+    // The original Add button also retries an unconfirmed set instead of making another one.
+    const pending = setAttempts.current.values().find((set) => set.exerciseId === block.exercise.id);
+    if (pending) {
+      void saveSet(pending);
+      return;
+    }
     const draft = draftOf(block);
     const reps = parseAmount(draft.reps);
     const kg = draft.kg.trim() === "" ? null : parseAmount(draft.kg);
@@ -139,11 +165,7 @@ export default function WorkoutScreen() {
     const set: LoggedSet = { id: randomUUID(), exerciseId: block.exercise.id, reps, weightKg: kg };
     tick();
     setWorkout((old) => (old ? { ...old, sets: [...old.sets, set] } : old));
-    void write(
-      () => addWorkoutSet({ id: set.id, workoutId: id, exerciseId: set.exerciseId, reps: set.reps, weightKg: set.weightKg }),
-      "Couldn't save the set. Check your connection and add it again.",
-      () => setWorkout((old) => (old ? { ...old, sets: old.sets.filter((s) => s.id !== set.id) } : old)),
-    );
+    void saveSet(set);
   };
 
   const removeSet = (set: LoggedSet) => {
@@ -152,7 +174,8 @@ export default function WorkoutScreen() {
       () => deleteWorkoutSet({ id: set.id }),
       "Couldn't remove the set. Check your connection and try again.",
       () => setWorkout((old) => (old ? { ...old, sets: [...old.sets, set] } : old)),
-    ).then(() => {
+    ).then((saved) => {
+      if (!saved) return;
       toast.show({
         message: "Set removed",
         action: {
@@ -160,11 +183,7 @@ export default function WorkoutScreen() {
           onPress: () => {
             const again: LoggedSet = { ...set, id: randomUUID() };
             setWorkout((old) => (old ? { ...old, sets: [...old.sets, again] } : old));
-            void write(
-              () => addWorkoutSet({ id: again.id, workoutId: id, exerciseId: again.exerciseId, reps: again.reps, weightKg: again.weightKg }),
-              "Couldn't bring the set back. Add it again.",
-              () => setWorkout((old) => (old ? { ...old, sets: old.sets.filter((s) => s.id !== again.id) } : old)),
-            );
+            void saveSet(again);
           },
         },
       });
@@ -306,14 +325,18 @@ export default function WorkoutScreen() {
                   <Text className="flex-1 text-[17px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
                     {formatSet(set)}
                   </Text>
-                  <Pressable
+                  {unsaved[set.id] ? (
+                    <Button variant="tinted" accessibilityLabel={`Retry set ${i + 1} of ${item.exercise.name}`} onPress={() => void saveSet(set)}>
+                      Retry set
+                    </Button>
+                  ) : <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Remove set ${i + 1} of ${item.exercise.name}`}
                     onPress={() => removeSet(set)}
                     className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60"
                   >
                     <SymbolView {...symbolProps("xmark.circle.fill")} size={22} tintColor={colors.mutedForeground} />
-                  </Pressable>
+                  </Pressable>}
                 </View>
               ))}
 

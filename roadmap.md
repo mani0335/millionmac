@@ -3,6 +3,8 @@
 Done, nutrition review: calorie deficit floor, conservative adult age safeguard and food Undo refresh.
 Done, meal-plan review: whole-meal saving and Undo use single statements; retrying a lost response reuses entry IDs.
 
+Done, gym/food review: retain unconfirmed water/set IDs on retry; offer set Undo only after a successful removal. Checked lost replies, pre-save failures, retry and Undo in Quick view.
+
 Done: sign-in, profile, Today (day ring, counts, week, streak), habits (create, edit, pause, archive, delete), daily tracking with undo, onboarding (name, day, focus areas, guided first habit), lifestyle and body details, Nutrition (estimated targets with explanation, food library of 36 USDA foods with photos, food pages, meal logging).
 
 Done: shift-wise meal plan (meals timed from waking to sleeping per lifestyle, portions sized to the target, add a whole meal to today, food library filter by kind of meal), Gym tab with 20 illustrated exercises and their own pages (muscles, steps, cues, mistakes, easier and harder).

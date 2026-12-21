@@ -26,6 +26,7 @@ import { readable } from "@/lib/layout";
 import { formatAmount, formatKcal, formatServings, localDate, mealLabel, MEALS, useLifeColors } from "@/lib/lifeos";
 import { space } from "@/lib/theme";
 import { subscribeNutritionRefresh } from "@/lib/nutrition-refresh";
+import { RetryableAdds } from "@/lib/retryable-add";
 
 type Entry = GetNutritionDayOutput["entries"][number];
 
@@ -48,6 +49,8 @@ export default function NutritionScreen() {
   const [week, setWeek] = useState<GetNutritionWeekOutput | null>(null);
   // Water added on this screen and not yet confirmed by a fresh read of the day.
   const [waterAdded, setWaterAdded] = useState(0);
+  const waterAttempts = useRef(new RetryableAdds<{ id: string; date: string; ml: number }>());
+  const waterWrites = useRef(0);
 
   const load = useCallback(async () => {
     const version = ++loadVersion.current;
@@ -56,7 +59,7 @@ export default function NutritionScreen() {
         getNutritionDay({ date: localDate() }),
         getNutritionWeek({ date: localDate() }).catch(() => null),
       ]);
-      if (version !== loadVersion.current) return;
+      if (version !== loadVersion.current || waterWrites.current > 0) return;
       setDay(next);
       setWaterAdded(0);
       if (days) setWeek(days);
@@ -86,12 +89,18 @@ export default function NutritionScreen() {
   }, [day]);
 
   const drink = async (ml: number) => {
-    const id = randomUUID();
     const date = localDate();
+    const key = `${date}:${ml}`;
+    const attempt = waterAttempts.current.begin(key, () => ({ id: randomUUID(), date, ml }));
+    if (!attempt) return;
+    const { id } = attempt;
+    waterWrites.current++;
+    loadVersion.current++;
     tick();
     setWaterAdded((n) => n + ml);
     try {
-      await addWater({ id, date, ml });
+      await addWater(attempt);
+      waterAttempts.current.complete(key, true);
       toast.show({
         message: `${ml} ml of water added`,
         action: {
@@ -103,10 +112,13 @@ export default function NutritionScreen() {
           },
         },
       });
-      void load();
     } catch {
-      setWaterAdded((n) => n - ml);
+      waterAttempts.current.complete(key, false);
       toast.show({ message: "Couldn't save the water. Check your connection and try again." });
+    } finally {
+      setWaterAdded((n) => n - ml);
+      waterWrites.current--;
+      if (waterWrites.current === 0) void load();
     }
   };
 
