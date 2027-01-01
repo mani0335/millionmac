@@ -141,6 +141,19 @@ flowchart LR
 3. **A guided first habit** is suggested from your answers, so the Today screen is never empty.
 4. **Add your body details** when you want nutrition targets. Until then the app says what is missing instead of inventing numbers.
 
+#### 🔑 Try it with the demo account
+
+Want to look around without creating an account? Sign in with the shared demo account, which already has habits, meals, water and a workout in it.
+
+| | |
+| --- | --- |
+| **Email** | `demo.lifeos@example.com` |
+| **Password** | `Lifeos-bArev64i` |
+
+Everyone who reads this page shares this account, so its data can change at any time. Please don't store anything personal in it.
+
+To use your own account instead, create one with a real email address and open the confirmation link sent to it before signing in. Made-up addresses are refused.
+
 ---
 
 ## 🧮 How every number is worked out
